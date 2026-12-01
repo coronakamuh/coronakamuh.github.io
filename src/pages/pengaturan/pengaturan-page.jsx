@@ -1,5 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs'
 import { ChevronRight, Settings } from 'lucide-react'
+import { useKonfirmasiKeluar } from '@/components/layout/konfirmasi-keluar'
 import { PageTitle } from '@/components/layout/page-title'
 import { BrandTarget } from '@/features/pengaturan/brand-target'
 import { CadanganData } from '@/features/pengaturan/cadangan-data'
@@ -11,13 +12,12 @@ import { PreferensiCard } from '@/features/pengaturan/preferensi-card'
 import { ProfilCard } from '@/features/pengaturan/profil-card'
 import { Disclosure, SettingGroup } from '@/features/pengaturan/setting-ui'
 import { UjiKoneksi } from '@/features/pengaturan/uji-koneksi'
-import { useAuth } from '@/lib/auth-context'
 
 const tabClass =
   'h-9 rounded-lg text-sm font-semibold text-tinta-redup transition-colors hover:text-tinta data-[state=active]:bg-lembar data-[state=active]:text-pena data-[state=active]:shadow-sm'
 
 export function PengaturanPage() {
-  const { signOut } = useAuth()
+  const { mintaKeluar, dialog: dialogKeluar } = useKonfirmasiKeluar()
 
   return (
     <div className="space-y-4">
@@ -66,7 +66,7 @@ export function PengaturanPage() {
           <SettingGroup title="Sesi">
             <button
               type="button"
-              onClick={signOut}
+              onClick={mintaKeluar}
               title="Keluar hanya dari perangkat ini"
               className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 text-left text-sm font-medium text-bahaya transition-colors hover:bg-garis-halus/60"
             >
@@ -76,6 +76,7 @@ export function PengaturanPage() {
           </SettingGroup>
         </Tabs.Content>
       </Tabs.Root>
+      {dialogKeluar}
     </div>
   )
 }

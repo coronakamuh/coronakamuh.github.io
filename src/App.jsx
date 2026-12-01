@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Toaster } from 'sonner'
+import '@/lib/toast-durasi'
 import { PreferencesProvider, usePreferences } from '@/lib/preferences'
 import { configProblem } from '@/config/supabase'
 import { AppShell } from '@/components/layout/app-shell'

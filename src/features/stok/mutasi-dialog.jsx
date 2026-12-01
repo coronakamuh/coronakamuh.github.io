@@ -78,6 +78,7 @@ export function MutasiDialog({ item: fixedItem, items, open, onOpenChange, onDon
     <Modal
       open={isOpen}
       onOpenChange={onOpenChange}
+      dirty={qty !== ''}
       title="Catat Mutasi Stok"
       description={item ? `${item.name} (${item.brand})` : 'Barang masuk, keluar, atau penyesuaian stok.'}
     >

@@ -1,5 +1,6 @@
 import { LogOut, Search } from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo-mark'
+import { useKonfirmasiKeluar } from '@/components/layout/konfirmasi-keluar'
 import { navItems } from '@/config/navigation'
 import { site } from '@/config/site'
 import { useAsync } from '@/hooks/use-async'
@@ -9,7 +10,8 @@ import { getMinusCount } from '@/services/queries'
 
 /** Navigasi desktop: panel berwarna aksen. Hak akses dan tujuan menu mengikuti konfigurasi yang sama. */
 export function SidebarNav({ route, onSearch }) {
-  const { signOut, email, profile } = useAuth()
+  const { email, profile } = useAuth()
+  const { mintaKeluar, dialog: dialogKeluar } = useKonfirmasiKeluar()
   // Jumlah barang bermasalah (stok minus) untuk lencana di menu Stok; dimuat ulang tiap pindah halaman.
   const minus = useAsync(getMinusCount, [route])
   const badge = { stok: minus.data > 0 ? minus.data : 0 }
@@ -83,12 +85,13 @@ export function SidebarNav({ route, onSearch }) {
         </div>
         <button
           type="button"
-          onClick={signOut}
+          onClick={mintaKeluar}
           className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <LogOut className="size-[18px] shrink-0" aria-hidden="true" />
           Keluar
         </button>
+        {dialogKeluar}
       </div>
     </div>
   )

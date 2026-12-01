@@ -26,6 +26,11 @@ export function EditPenjualanDialog({ sale, items, onOpenChange, onDone }) {
     }
   }, [sale])
 
+  // Ada perubahan yang belum disimpan: jendela tidak tertutup oleh sentuhan di luar atau Escape.
+  const dirty =
+    Boolean(sale) &&
+    (value.barangId !== String(sale.barangId) || value.qty !== String(sale.qty) || value.harga !== String(sale.price) || value.tanggal !== sale.date)
+
   async function handleDelete() {
     setError('')
     try {
@@ -70,6 +75,7 @@ export function EditPenjualanDialog({ sale, items, onOpenChange, onDone }) {
     <Modal
       open={Boolean(sale)}
       onOpenChange={onOpenChange}
+      dirty={dirty}
       title="Ubah Penjualan"
       description="Mengubah penjualan juga mengubah catatan keluar di Riwayat dan stok barangnya."
     >

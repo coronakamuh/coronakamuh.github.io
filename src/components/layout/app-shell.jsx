@@ -2,18 +2,18 @@ import { useEffect, useState } from 'react'
 import { LogOut, Search } from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo-mark'
 import { BottomNav } from '@/components/layout/bottom-nav'
+import { useKonfirmasiKeluar } from '@/components/layout/konfirmasi-keluar'
 import { OfflineBanner } from '@/components/layout/offline-banner'
 import { SidebarNav } from '@/components/layout/sidebar-nav'
 import { Button } from '@/components/ui/button'
 import { PencarianGlobal } from '@/features/pencarian/pencarian-global'
 import { site } from '@/config/site'
 import { navItems } from '@/config/navigation'
-import { useAuth } from '@/lib/auth-context'
 import { dayMonthLabel, todayISO } from '@/lib/date'
 
 /** Layout utama, sidebar untuk desktop dan navigasi bawah untuk HP. */
 export function AppShell({ route, children }) {
-  const { signOut } = useAuth()
+  const { mintaKeluar, dialog: dialogKeluar } = useKonfirmasiKeluar()
   const [searching, setSearching] = useState(false)
 
   // Pintasan papan ketik: Ctrl+K atau Cmd+K membuka pencarian.
@@ -54,7 +54,7 @@ export function AppShell({ route, children }) {
             <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Cari" onClick={() => setSearching(true)}>
               <Search className="size-[18px]" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Keluar" onClick={signOut}>
+            <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Keluar" onClick={mintaKeluar}>
               <LogOut className="size-[18px]" />
             </Button>
           </div>
@@ -91,6 +91,7 @@ export function AppShell({ route, children }) {
 
       <BottomNav route={route} />
       <PencarianGlobal open={searching} onOpenChange={setSearching} />
+      {dialogKeluar}
     </div>
   )
 }

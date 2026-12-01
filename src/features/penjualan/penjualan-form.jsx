@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Info, Plus, TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -55,6 +55,11 @@ export function PenjualanForm({ items, onSaved }) {
   const [fieldsReset, setFieldsReset] = useState(0)
   const save = useMutation(catatPenjualan)
 
+  // Setelah simpan, kursor kembali ke kolom Barang supaya penjualan berikutnya bisa langsung diketik.
+  useEffect(() => {
+    if (fieldsReset > 0) document.getElementById('jual-barang')?.focus()
+  }, [fieldsReset])
+
   const barang = items.find((item) => String(item.id) === value.barangId)
   const qty = parseWhole(value.qty)
   const harga = parseWhole(value.harga)
@@ -78,7 +83,8 @@ export function PenjualanForm({ items, onSaved }) {
       if (result.preorderSetelah > 0) {
         toast.warning('Stok kurang', { description: `${formatAngka(result.preorderSetelah)} unit tercatat sebagai pre-order (stok minus).` })
       }
-      setValue(blank())
+      // Tanggal dipertahankan: beberapa penjualan di tanggal yang sama tidak perlu memilih ulang.
+      setValue({ ...blank(), tanggal: value.tanggal })
       setFieldsReset((current) => current + 1)
       onSaved()
     } catch (failure) {
