@@ -10,9 +10,9 @@ import { EmptyState } from '@/components/ui/empty-state'
  * - lebar: tabel biasa.
  * columns: [{ key, label, align?: 'right', className?: string (untuk kolom tabel), render?: (row) => node }]
  */
-export function DataTable({ columns, rows, empty, caption, tableOnMobile = false, tableClassName = '', mobileRow, mobileGroup, mobileCards = false, striped = false, alwaysList = false }) {
+export function DataTable({ columns, rows, empty, caption, tableOnMobile = false, tableClassName = '', mobileRow, mobileGroup, mobileCards = false, striped = false, alwaysList = false, busy = false }) {
   return (
-    <div className={`data-table @container ${tableOnMobile ? 'overflow-x-auto' : ''}`}>
+    <div aria-busy={busy || undefined} className={`data-table @container ${tableOnMobile ? 'overflow-x-auto' : ''} ${busy ? 'opacity-60 transition-opacity' : ''}`}>
       {/* Tabel: pada halaman tertentu tetap berupa tabel di layar HP. */}
       <table className={cn(tableOnMobile ? 'w-full min-w-0' : alwaysList ? 'hidden' : 'hidden w-full @xl:table', 'table-fixed border-collapse text-[13px]', tableClassName)}>
         <caption className="sr-only">{caption}</caption>

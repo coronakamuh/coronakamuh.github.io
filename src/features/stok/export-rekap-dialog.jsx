@@ -34,7 +34,7 @@ export function ExportRekapDialog({ open, onOpenChange, pending, onExport }) {
   }
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Export Rekap Stok" description="Pilih format dan rentang tanggal.">
+    <Modal open={open} onOpenChange={onOpenChange} title="Ekspor Rekap Stok" description="Pilih format dan rentang tanggal.">
       <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-4" noValidate>
         <div>
           <p className="mb-1.5 text-[11px] font-bold tracking-wide text-tinta-redup uppercase">Format</p>
@@ -55,7 +55,7 @@ export function ExportRekapDialog({ open, onOpenChange, pending, onExport }) {
           </Button>
           <Button type="submit" className="flex-1" disabled={pending}>
             <Download />
-            {pending ? 'Menyiapkan…' : `Export ${format === 'pdf' ? 'PDF' : 'Excel'}`}
+            {pending ? 'Menyiapkan…' : `Ekspor ${format === 'pdf' ? 'PDF' : 'Excel'}`}
           </Button>
         </div>
       </form>

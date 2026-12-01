@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Copy, Download, FileText, Pencil, Receipt, Search, ShoppingCart, TrendingUp } from 'lucide-react'
+import { Copy, Download, FileText, Pencil, Receipt, Search, ShoppingCart, TrendingUp, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageTitle } from '@/components/layout/page-title'
 import { Button } from '@/components/ui/button'
@@ -252,8 +252,19 @@ export function PenjualanPage() {
               placeholder="Cari barang…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="pl-8"
+              className="pl-8 pr-9"
             />
+            {query ? (
+              <button
+                type="button"
+                aria-label="Hapus pencarian"
+                title="Hapus"
+                onClick={() => setQuery('')}
+                className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-tinta-redup transition-colors hover:bg-garis-halus hover:text-tinta"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
           <Select
             id="filter-bulan"
@@ -282,6 +293,7 @@ export function PenjualanPage() {
           rows={saleRows}
           striped
           alwaysList
+          busy={sales.loading && Boolean(sales.data)}
           mobileGroup={(row, index) => {
             if (index > 0 && saleRows[index - 1].date === row.date) return null
             const day = byDate[row.date]
@@ -299,7 +311,7 @@ export function PenjualanPage() {
                   title="Salin daftar penjualan hari ini"
                 >
                   <Copy size={13} />
-                  {copyingDay === row.date ? 'Menyalin…' : 'Copy'}
+                  {copyingDay === row.date ? 'Menyalin…' : 'Salin'}
                 </Button>
               </div>
             )

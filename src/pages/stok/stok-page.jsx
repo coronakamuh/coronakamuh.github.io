@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, Package, Plus, Search, TriangleAlert, Boxes, ShoppingCart, Pencil, ArrowLeftRight } from 'lucide-react'
+import { Download, Package, Plus, Search, TriangleAlert, Boxes, ShoppingCart, Pencil, ArrowLeftRight, X } from 'lucide-react'
 import { PageTitle } from '@/components/layout/page-title'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader } from '@/components/ui/card'
@@ -147,16 +147,27 @@ export function StokPage() {
           title="Daftar Produk"
           description={data ? `${formatAngka(filtered.length)} dari ${formatAngka(items.length)} barang.` : 'Cari barang dan kelola stok.'}
           action={
-            <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} disabled={recapPending} title="Export rekap stok (PDF atau Excel)">
+            <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} disabled={recapPending} title="Ekspor rekap stok (PDF atau Excel)">
               <Download />
-              Export
+              Ekspor
             </Button>
           }
         />
         <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-2 px-4 pb-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:px-5">
           <div className="relative min-w-0">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-tinta-redup" aria-hidden="true" />
-            <Input type="search" aria-label="Cari barang" placeholder="Cari nama barang…" className="h-11 pl-9" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <Input type="text" autoComplete="off" aria-label="Cari barang" placeholder="Cari nama barang…" className="h-11 pr-10 pl-9" value={query} onChange={(event) => setQuery(event.target.value)} />
+            {query ? (
+              <button
+                type="button"
+                aria-label="Hapus pencarian"
+                title="Hapus"
+                onClick={() => setQuery('')}
+                className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-tinta-redup transition-colors hover:bg-garis-halus hover:text-tinta"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
           <Select aria-label="Filter brand" value={brand} onValueChange={setBrand} options={brandOptions} className="h-11 w-full sm:w-52" />
         </div>

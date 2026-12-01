@@ -192,6 +192,7 @@ export function RiwayatPage() {
           columns={columns}
           rows={data ? data.rows : []}
           mobileCards
+          busy={loading && Boolean(data)}
           mobileRow={(row) => (
             <>
               <div className="flex items-baseline justify-between gap-3">
