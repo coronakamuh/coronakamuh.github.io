@@ -20,6 +20,7 @@ import { ExportRekapDialog } from '@/features/stok/export-rekap-dialog'
 import { MutasiDialog } from '@/features/stok/mutasi-dialog'
 import { formatAngka } from '@/lib/format'
 import { usePencarianAwal } from '@/lib/pencarian-awal'
+import { useStokMinusAwal } from '@/lib/stok-minus'
 import { usePageSize } from '@/lib/preferences'
 import { getStockData } from '@/services/queries'
 
@@ -52,16 +53,18 @@ export function StokPage() {
   const [query, setQuery] = useState('')
   usePencarianAwal('stok', setQuery)
   const [brand, setBrand] = useState('')
+  const [onlyMinus, setOnlyMinus] = useState(false)
+  useStokMinusAwal(() => setOnlyMinus(true))
   const [page, setPage] = useState(1)
   const waiting = loading && !data
 
-  useEffect(() => setPage(1), [query, brand, PAGE_SIZE])
+  useEffect(() => setPage(1), [query, brand, onlyMinus, PAGE_SIZE])
 
   const items = data?.items ?? []
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return items.filter((item) => (!brand || item.brand === brand) && item.name.toLowerCase().includes(needle))
-  }, [items, query, brand])
+    return items.filter((item) => (!brand || item.brand === brand) && (!onlyMinus || item.stock < 0) && item.name.toLowerCase().includes(needle))
+  }, [items, query, brand, onlyMinus])
   const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const totalStock = items.reduce((total, item) => total + Math.max(item.stock, 0), 0)
@@ -170,6 +173,16 @@ export function StokPage() {
             ) : null}
           </div>
           <Select aria-label="Filter brand" value={brand} onValueChange={setBrand} options={brandOptions} className="h-11 w-full sm:w-52" />
+        </div>
+        <div className="px-4 pb-3 sm:px-5">
+          <button
+            type="button"
+            aria-pressed={onlyMinus}
+            onClick={() => setOnlyMinus((value) => !value)}
+            className={`h-8 rounded-full border px-3.5 text-xs font-semibold transition-colors ${onlyMinus ? 'border-tombol bg-tombol text-white' : 'border-garis bg-lembar text-tinta-redup hover:bg-garis-halus hover:text-tinta'}`}
+          >
+            Hanya stok minus{data ? ` (${formatAngka(minusCount)})` : ''}
+          </button>
         </div>
         <DataTable
           caption="Daftar produk dan stok"

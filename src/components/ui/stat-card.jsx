@@ -1,9 +1,11 @@
 import { cn } from '@/lib/cn'
 
 /** Kartu angka ringkas. Tanpa nilai, tampil "—" karena belum ada data. */
-export function StatCard({ label, value, hint = 'Belum ada data', icon: Icon, tone = 'default', className }) {
+export function StatCard({ label, value, hint = 'Belum ada data', icon: Icon, tone = 'default', className, onClick }) {
+  // Dengan onClick, kartu menjadi tombol (mis. membuka daftar yang dirangkum angkanya).
+  const Root = onClick ? 'button' : 'div'
   return (
-    <div className={cn('dh-card min-w-0 p-3 sm:p-4', className)}>
+    <Root {...(onClick ? { type: 'button', onClick } : {})} className={cn('dh-card min-w-0 p-3 sm:p-4', onClick && 'w-full cursor-pointer text-left transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-pena', className)}>
       <div className="flex min-w-0 items-center justify-between gap-2 text-xs font-medium text-tinta-redup">
         <span className="min-w-0">{label}</span>
         {Icon ? (
@@ -16,6 +18,6 @@ export function StatCard({ label, value, hint = 'Belum ada data', icon: Icon, to
         {value ?? '—'}
       </p>
       <p className="mt-1 text-[11px] leading-snug text-tinta-redup">{hint}</p>
-    </div>
+    </Root>
   )
 }

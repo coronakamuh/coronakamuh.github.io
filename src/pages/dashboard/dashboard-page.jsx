@@ -14,6 +14,7 @@ import { StatCard } from '@/components/ui/stat-card'
 import { useAsync } from '@/hooks/use-async'
 import { formatAngka, formatRupiah } from '@/lib/format'
 import { formatDisplay } from '@/lib/date'
+import { bukaStokMinus } from '@/lib/stok-minus'
 import { getDashboard } from '@/services/queries'
 
 const periodOptions = [
@@ -121,6 +122,7 @@ export function DashboardPage() {
           tone="danger"
           value={waiting ? '…' : data ? formatAngka(minusCount) : undefined}
           hint="Perlu ditindaklanjuti"
+          onClick={minusCount > 0 ? bukaStokMinus : undefined}
         />
       </section>
 
