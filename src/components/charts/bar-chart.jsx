@@ -31,6 +31,15 @@ export function BarChart({ data, emptyTitle, emptyDescription, formatValue = Str
     <figure className="m-0">
       <ChartContainer config={config} className="aspect-auto h-56 w-full" role="img" aria-label={label} aria-describedby={`${id}-tabel`}>
         <RechartsBarChart data={data} margin={{ top: 22, right: 8, bottom: 0, left: 0 }} barCategoryGap={dense ? '12%' : '22%'} accessibilityLayer>
+          {/* Bahan batang tema Skeu (silinder logam); tema lain tidak memakainya. */}
+          <defs>
+            <linearGradient id="sk-silinder" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" style={{ stopColor: 'color-mix(in srgb, var(--color-pena) 62%, black)' }} />
+              <stop offset="28%" style={{ stopColor: 'color-mix(in srgb, var(--color-pena) 55%, white)' }} />
+              <stop offset="55%" style={{ stopColor: 'var(--color-pena)' }} />
+              <stop offset="100%" style={{ stopColor: 'color-mix(in srgb, var(--color-pena) 58%, black)' }} />
+            </linearGradient>
+          </defs>
           <CartesianGrid vertical={false} stroke="var(--color-garis-halus)" />
           <XAxis dataKey="label" ticks={ticks} interval={0} tickLine={false} axisLine={false} tickMargin={8} />
           <YAxis width={42} domain={[0, top]} ticks={[0, top / 2, top]} tickFormatter={formatRingkas} tickLine={false} axisLine={false} />

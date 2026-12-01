@@ -31,10 +31,10 @@ const need = (row) => Math.max(0, -row.stock)
 function StokBadge({ row }) {
   return (
     <span className={row.stock < 0
-      ? 'inline-flex min-w-12 justify-end rounded-md bg-bahaya/10 px-2 py-1 font-semibold text-bahaya'
+      ? 'badge inline-flex min-w-12 justify-end rounded-md bg-bahaya/10 px-2 py-1 font-semibold text-bahaya'
       : row.stock === 0
-        ? 'inline-flex min-w-12 justify-end rounded-md bg-peringatan/10 px-2 py-1 font-semibold text-peringatan'
-        : 'inline-flex min-w-12 justify-end rounded-md bg-sukses/10 px-2 py-1 font-semibold text-sukses'
+        ? 'badge inline-flex min-w-12 justify-end rounded-md bg-peringatan/10 px-2 py-1 font-semibold text-peringatan'
+        : 'badge inline-flex min-w-12 justify-end rounded-md bg-sukses/10 px-2 py-1 font-semibold text-sukses'
     }>
       {formatAngka(row.stock)}
     </span>
