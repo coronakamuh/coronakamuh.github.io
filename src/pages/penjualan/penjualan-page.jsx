@@ -197,7 +197,21 @@ export function PenjualanPage() {
         }
       />
 
-      <Segmented label="Tampilan halaman" value={tab} onValueChange={setTab} options={tabOptions} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Segmented label="Tampilan halaman" value={tab} onValueChange={setTab} options={tabOptions} />
+        {tab === 'rekap' ? (
+          // Sejajar dengan tombol switch: tinggi, bingkai, dan latar disamakan.
+          <Select
+            id="rekap-bulan"
+            aria-label="Pilih bulan rekap"
+            value={selectedMonth}
+            onValueChange={setSelectedMonth}
+            options={buildMonthOptions(salesStart.data, currentMonth)}
+            disabled={salesStart.loading}
+            className="inline-flex h-[2.375rem] w-auto min-w-40 bg-kertas px-3 text-sm font-medium text-tinta"
+          />
+        ) : null}
+      </div>
 
       {tab === 'rekap' ? (
         <RekapBulanan

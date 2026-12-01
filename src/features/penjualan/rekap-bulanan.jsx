@@ -4,7 +4,6 @@ import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { NamaBarang } from '@/components/ui/nama-barang'
 import { ErrorNotice } from '@/components/ui/notice'
-import { Select } from '@/components/ui/select'
 import { useAsync } from '@/hooks/use-async'
 import { addDaysISO, dayMonthLabel, monthNames, monthRange, todayISO } from '@/lib/date'
 import { formatAngka, formatRupiah } from '@/lib/format'
@@ -118,16 +117,6 @@ export function RekapBulanan({ month, onMonthChange, monthOptions, startMonth, o
 
   return (
     <div className="space-y-3">
-      {/* Gaya disamakan dengan tombol switch di atasnya (Segmented): tinggi, bingkai, dan latar yang sama, lebar secukupnya. */}
-      <Select
-        id="rekap-bulan"
-        aria-label="Pilih bulan rekap"
-        value={month}
-        onValueChange={onMonthChange}
-        options={monthOptions}
-        className="inline-flex h-[2.375rem] w-auto min-w-44 bg-kertas px-3 text-sm font-medium text-tinta"
-      />
-
       {current.error ? <ErrorNotice error={current.error} onRetry={current.reload} /> : null}
 
       {!waiting && !current.error && rows.length === 0 ? (
