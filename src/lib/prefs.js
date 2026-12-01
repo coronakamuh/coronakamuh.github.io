@@ -3,7 +3,7 @@ export const TEXT_SIZES = ['kecil', 'normal', 'besar']
 export const ROW_OPTIONS = ['auto', 20, 30, 50]
 /** Jumlah baris per halaman bila memilih "Bawaan". */
 export const DEFAULT_ROWS = 7
-export const THEMES = ['kaca', 'glass', 'neumorph']
+export const THEMES = ['kaca', 'glass', 'neumorph', 'skeu']
 /** Tema warna aksen. `color` hanya untuk bulatan pilihan di Pengaturan (warna tombol versi terang). */
 export const ACCENT_OPTIONS = [
   { value: 'navy', label: 'Navy', color: '#1e3a8a' },
@@ -17,7 +17,7 @@ export const ACCENT_OPTIONS = [
 export const ACCENTS = ACCENT_OPTIONS.map((option) => option.value)
 export const DEFAULT_PREFS = { textSize: 'normal', rows: 'auto', theme: 'kaca', accent: 'navy' }
 /** Warna bilah status peramban (meta theme-color), sama dengan warna header. */
-export const THEME_COLOR = { kaca: '#e6f0f3', glass: '#0a2a21', neumorph: '#e0e5ec' }
+export const THEME_COLOR = { kaca: '#e6f0f3', glass: '#0a2a21', neumorph: '#e0e5ec', skeu: '#e6e3da' }
 export const STORAGE_KEY = 'dhouse.prefs'
 
 /** Baca preferensi dari teks JSON; nilai yang tidak dikenal kembali ke bawaan. */

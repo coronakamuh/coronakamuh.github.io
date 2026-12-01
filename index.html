@@ -11,13 +11,13 @@
           var theme = 'kaca'
           try {
             var saved = JSON.parse(localStorage.getItem('dhouse.prefs'))
-            if (saved && (saved.theme === 'kaca' || saved.theme === 'glass' || saved.theme === 'neumorph')) theme = saved.theme
+            if (saved && (saved.theme === 'kaca' || saved.theme === 'glass' || saved.theme === 'neumorph' || saved.theme === 'skeu')) theme = saved.theme
             if (saved && /^(navy|zamrud|indigo|oranye|grafit|maroon|tosca)$/.test(saved.accent)) document.documentElement.setAttribute('data-accent', saved.accent)
           } catch (e) {}
           var root = document.documentElement
           root.setAttribute('data-theme', theme)
           root.style.colorScheme = theme === 'glass' ? 'dark' : 'light'
-          var colors = { kaca: '#e6f0f3', glass: '#0a2a21', neumorph: '#e0e5ec' }
+          var colors = { kaca: '#e6f0f3', glass: '#0a2a21', neumorph: '#e0e5ec', skeu: '#e6e3da' }
           document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[theme])
         } catch (e) {}
       })()
