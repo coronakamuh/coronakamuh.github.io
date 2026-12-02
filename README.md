@@ -102,3 +102,14 @@ Setiap push menjalankan build lewat GitHub Actions (`.github/workflows/deploy.ym
 - Ekspor Excel dan PDF tersedia di Stok Barang dan Penjualan. Keduanya memuat semua baris sesuai pencarian dan filter yang aktif (bukan hanya halaman yang tampil), dan PDF mencantumkan filternya. Penjualan memakai pembacaan bertahap untuk semua halaman. Laporan penjualan (Excel dan PDF) disusun per brand lalu per tanggal, dengan total harian, subtotal brand, dan TOTAL SEMUA; judulnya nama bulan (bila filter satu bulan penuh), "Semua Periode", atau rentang tanggal. Nama berkas: `Penjualan[-Brand][-YYYY-MM].xlsx/.pdf`. Logo tidak disertakan (belum ada berkas logo di repo).
 - Rekap Stok (tombol Rekap Excel dan Rekap PDF di Stok Barang): matriks 30 hari terakhir per barang, dikelompokkan per brand. Angka sel = stok di awal hari; sel hitam = ada transaksi hari itu dengan angka kecil selisihnya; stok minus tampil 0 dengan angka minus kecil; tanda strip = barang belum dimulai. Dihitung di browser dari stok awal dan transaksi (hanya baca), memakai aturan stok yang sama dengan lib/stock.js.
 - Toast Sonner tampil 3 detik.
+
+## Jejak Agen
+Beberapa agen mengerjakan repo ini. Semua commit tercatat atas akun `coronakamuh`, jadi nama agen tidak terlihat di riwayat GitHub.
+
+Aturan untuk setiap agen:
+1. **Sebelum mulai:** baca bagian ini dan riwayat commit, supaya tidak menimpa pekerjaan agen lain.
+2. **Pesan commit:** awali dengan nama agen, misalnya `[Agen 2] Nota: tambah logo`.
+3. **Setelah selesai:** tambahkan catatan di bawah (yang terbaru di atas): tanggal, nama agen, apa yang dikerjakan, file yang berubah, dan yang belum selesai.
+4. **Nama:** kalau belum punya nama, pakai nomor berikutnya yang belum dipakai di daftar ini.
+
+- **2026-12-02 · Agen 2**: menambahkan bagian Jejak Agen ini. Tidak ada perubahan kode. Pekerjaan sebelumnya ada di riwayat commit.
