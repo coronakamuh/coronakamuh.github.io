@@ -12,6 +12,7 @@ import { Pager } from '@/components/ui/pager'
 import { Segmented } from '@/components/ui/segmented'
 import { Select } from '@/components/ui/select'
 import { EditPenjualanDialog } from '@/features/penjualan/edit-penjualan-dialog'
+import { ExportExcelDialog } from '@/features/penjualan/export-excel-dialog'
 import { PanelPenjualan } from '@/features/penjualan/panel-penjualan'
 import { PenjualanForm } from '@/features/penjualan/penjualan-form'
 import { RekapBulanan } from '@/features/penjualan/rekap-bulanan'
@@ -79,23 +80,29 @@ export function PenjualanPage() {
   const todaySummary = useAsync(() => getSalesSummary({ from: todayISO(), to: todayISO() }), [])
 
   const [exporting, setExporting] = useState('')
+  const [excelPick, setExcelPick] = useState(null) // { rows, filter }: dialog pilih brand untuk Excel
   const [copyingDay, setCopyingDay] = useState('')
   async function handleExport(kind, exportFilter = filter) {
     if (exporting) return
     setExporting(kind)
     try {
-      const rows = await getSalesExport(exportFilter) // semua halaman sesuai bulan dan brand yang sedang dipakai
+      // Excel: ambil semua brand pada periode, lalu brand yang dimasukkan dipilih di dialog.
+      const rows = await getSalesExport(kind === 'xlsx' ? { ...exportFilter, brand: '' } : exportFilter) // semua halaman
       if (rows.length === 0) toast.info('Tidak ada penjualan untuk diekspor')
+      else if (kind === 'xlsx') setExcelPick({ rows, filter: exportFilter })
       else {
-        const { exportSalesExcel, exportSalesPdf } = await import('@/features/penjualan/export-penjualan')
-        if (kind === 'xlsx') exportSalesExcel(rows, exportFilter)
-        else await exportSalesPdf(rows, exportFilter)
+        const { exportSalesPdf } = await import('@/features/penjualan/export-penjualan')
+        await exportSalesPdf(rows, exportFilter)
       }
     } catch (failure) {
       toast.error('Ekspor gagal', { description: failure.message })
     } finally {
       setExporting('')
     }
+  }
+  async function confirmExcel(rows, brandName) {
+    const { exportSalesExcel } = await import('@/features/penjualan/export-penjualan')
+    exportSalesExcel(rows, { ...excelPick.filter, brand: brandName })
   }
   async function handleCopyDay(date) {
     if (copyingDay) return
@@ -368,6 +375,9 @@ export function PenjualanPage() {
         </>
       )}
 
+      {excelPick ? (
+        <ExportExcelDialog rows={excelPick.rows} preselect={excelPick.filter.brand} onOpenChange={(open) => !open && setExcelPick(null)} onExport={confirmExcel} />
+      ) : null}
       <EditPenjualanDialog sale={editing} items={items} onOpenChange={(open) => !open && setEditing(null)} onDone={refresh} />
     </div>
     <PanelPenjualan version={panelVersion} />
