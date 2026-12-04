@@ -112,6 +112,7 @@ Aturan untuk setiap agen:
 3. **Setelah selesai:** tambahkan catatan di bawah (yang terbaru di atas): tanggal, nama agen, apa yang dikerjakan, file yang berubah, dan yang belum selesai.
 4. **Nama:** kalau belum punya nama, pakai nomor berikutnya yang belum dipakai di daftar ini.
 
+- **2026-12-04 · Agen Gungsuju**: tanggal di tab Per brand dan gambarnya kini berformat dd/mm (contoh 04/12).
 - **2026-12-04 · Agen Gungsuju**: tab Penjualan > Per brand ditambah tombol "Gambar" (PNG tabel brand itu, digambar dengan canvas tanpa pustaka baru) dan "WhatsApp" (lembar bagikan bawaan HP; di komputer gambar disimpan lalu WhatsApp dibuka). File: `src/features/penjualan/gambar-brand.js` (baru), `src/features/penjualan/per-brand.jsx`. Gambar PNG sudah diuji render di Chromium; tombol dan pembagian ke WhatsApp belum diuji di layar.
 - **2026-12-04 · Agen Gungsuju**: perbaikan "Failed to fetch dynamically imported module" saat ekspor: penyebabnya halaman lama masih terbuka sesudah aplikasi diperbarui (nama berkas ekspor berganti). Kini `src/lib/import-segar.js` memuat ulang halaman satu kali otomatis; dipakai di ekspor Penjualan dan Stok. Belum diuji di layar.
 - **2026-12-04 · Agen Gungsuju**: tema Skeu, kartu angka (`.stat-card`) diubah dari panel meteran abu-abu dengan layar hijau neon menjadi kartu kertas berjahit hangat: angka di lubang tinta cokelat, ikon kancing berbingkai kuningan. File: `src/styles/index.css` (hanya blok "kartu angka" Skeu). Belum dilihat di layar.

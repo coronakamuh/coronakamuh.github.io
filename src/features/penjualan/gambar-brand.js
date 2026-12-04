@@ -1,4 +1,3 @@
-import { dayMonthLabel } from '@/lib/date'
 import { formatAngka, formatRupiah } from '@/lib/format'
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
@@ -88,7 +87,7 @@ export function renderBrandImage(brand, monthLabel) {
     ctx.fillRect(0, y, W, DAYH)
     ctx.fillStyle = NAVY
     ctx.fillRect(0, y, 4, DAYH)
-    text(dayMonthLabel(day.date), PAD, y + DAYH / 2, { size: 14, weight: 700 })
+    text(`${day.date.slice(8, 10)}/${day.date.slice(5, 7)}`, PAD, y + DAYH / 2, { size: 14, weight: 700 })
     text(formatRupiah(day.total), xTotal, y + DAYH / 2, { size: 14, weight: 700, align: 'right' })
     y += DAYH
     for (const item of day.items) {

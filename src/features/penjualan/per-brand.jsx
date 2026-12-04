@@ -9,7 +9,6 @@ import { ErrorNotice } from '@/components/ui/notice'
 import { useAsync } from '@/hooks/use-async'
 import { cn } from '@/lib/cn'
 import { importSegar } from '@/lib/import-segar'
-import { dayMonthLabel } from '@/lib/date'
 import { formatAngka, formatRupiah } from '@/lib/format'
 import { getSalesExport } from '@/services/queries'
 
@@ -173,7 +172,7 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
                 <tbody key={day.date} className="border-t border-garis">
                   <tr className="bg-kertas/70 font-bold">
                     <th scope="rowgroup" colSpan={3} className="px-3 py-2 text-left sm:px-5">
-                      {dayMonthLabel(day.date)}
+                      {`${day.date.slice(8, 10)}/${day.date.slice(5, 7)}`}
                     </th>
                     <td className="px-3 py-2 text-right tabular-nums sm:px-5">{formatRupiah(day.total)}</td>
                   </tr>
