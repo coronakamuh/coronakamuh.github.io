@@ -91,8 +91,6 @@ export function totals(rows) {
 export function exportSalesExcel(rows, filter) {
   const groups = groupSales(rows)
   const days = groups.flatMap((group) => group.days.map((day) => ({ ...day, brand: group.brand })))
-  const middle = Math.ceil(days.length / 2)
-  const panels = [days.slice(0, middle), days.slice(middle)]
   const LINE = true
   const blank = (n, s) => Array.from({ length: n }, () => ({ v: '', s }))
   const header = ['Tgl', 'Nama Barang', 'Qty', 'Harga/Unit', 'Harga Total', 'Total Harian']
@@ -134,20 +132,18 @@ export function exportSalesExcel(rows, filter) {
     if (brand) result.push({ cells: [...blank(4), { v: 'TOTAL ' + brand, s: { sz: 8, b: true, fill: 'FAF2F5', border: LINE, h: 'right' } }, { v: subtotal, s: { sz: 8, b: true, fill: 'FAF2F5', border: LINE, h: 'right', rp: true } }] })
     return { rows: result, merges }
   }
-  const left = buildPanel(panels[0], 0)
-  const right = buildPanel(panels[1], 7)
-  const out = []
-  const max = Math.max(left.rows.length, right.rows.length)
-  for (let i = 0; i < max; i++) out.push({ cells: [...(left.rows[i]?.cells ?? blank(6)), { v: '' }, ...(right.rows[i]?.cells ?? blank(6))] })
-  const merges = [...left.merges, ...right.merges]
+  // Satu tabel (tanpa panel kiri-kanan) agar muat satu halaman A4 portrait.
+  const table = buildPanel(days, 0)
+  const out = [...table.rows]
+  const merges = table.merges
   const total = totals(rows)
-  out.push({ height: 18, cells: [{ v: 'TOTAL SEMUA', s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE } }, { v: total.count + ' transaksi', s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE } }, { v: total.units, s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE } }, ...blank(9), { v: total.revenue, s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE, rp: true } }] })
+  out.push({ height: 18, cells: [{ v: 'TOTAL SEMUA', s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE } }, { v: total.count + ' transaksi', s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE } }, { v: total.units, s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE } }, ...blank(2, { sz: 8, b: true, fill: 'E9CBD5', border: LINE }), { v: total.revenue, s: { sz: 8, b: true, fill: 'E9CBD5', border: LINE, rp: true } }] })
   const width = (panel, c) => {
     const vals = panel.flatMap((d) => d.items.map((item) => [dmy(d.date), item.item, String(item.qty), String(item.price), String(item.total), String(d.total)][c]))
     return Math.max([8, 30, 7, 13, 13, 13][c], Math.min([12, 38, 10, 18, 19, 19][c], Math.max(header[c].length, ...vals.map((v) => v.length)) + 2))
   }
-  const widths = [...Array.from({ length: 6 }, (_, i) => width(panels[0], i)), 2, ...Array.from({ length: 6 }, (_, i) => width(panels[1], i))]
-  downloadFile(fileName(filter, 'xlsx'), buildReportXlsx({ sheetName: 'Penjualan', widths, rows: out, merges, pageSetup: { fitToHeight: 1 } }), XLSX_MIME)
+  const widths = Array.from({ length: 6 }, (_, i) => width(days, i))
+  downloadFile(fileName(filter, 'xlsx'), buildReportXlsx({ sheetName: 'Penjualan', widths, rows: out, merges, pageSetup: { orientation: 'portrait', fitToHeight: 1 } }), XLSX_MIME)
 }
 export async function exportSalesPdf(rows, filter) {
   const groups = groupSales(rows)

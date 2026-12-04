@@ -70,7 +70,7 @@ export function buildReportXlsx({ sheetName = 'Laporan', widths, rows, merges = 
     `<cols>${cols}</cols><sheetData>${sheetRows}</sheetData>${mergeXml}` +
     '<printOptions horizontalCentered="1" verticalCentered="1"/>' +
     '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
-    `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="${pageSetup.fitToHeight ?? 0}"/></worksheet>`
+    `<pageSetup paperSize="9" orientation="${pageSetup.orientation ?? 'landscape'}" fitToWidth="1" fitToHeight="${pageSetup.fitToHeight ?? 0}"/></worksheet>`
 
   const fontXml = [
     '<font><sz val="11"/><name val="Calibri"/></font>',
