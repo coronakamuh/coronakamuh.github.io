@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import * as Tabs from '@radix-ui/react-tabs'
-import { Download, FileText, Receipt } from 'lucide-react'
+import { Download, FileText, ImageDown, Receipt, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -62,6 +62,28 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
   const [exporting, setExporting] = useState('')
   const current = brands.find((brand) => brand.key === active) ?? brands[0]
 
+  async function handleImage(kind) {
+    if (exporting || !current) return
+    setExporting(kind)
+    try {
+      const { renderBrandImage, saveImage, shareImage } = await importSegar(() => import('@/features/penjualan/gambar-brand'))
+      const blob = await renderBrandImage(current, monthLabel)
+      const fileName = `Penjualan ${current.name} ${monthLabel}.png`
+      if (kind === 'png') {
+        saveImage(blob, fileName)
+        toast.success('Gambar tersimpan', { description: fileName })
+      } else {
+        const caption = `Penjualan ${current.name} ${monthLabel}\n${formatAngka(current.items.length)} transaksi, ${formatAngka(current.units)} unit, ${formatRupiah(current.revenue)}`
+        const result = await shareImage(blob, fileName, caption)
+        if (result === 'disimpan') toast.info('Gambar tersimpan, lampirkan di WhatsApp', { description: 'Perangkat ini tidak bisa mengirim gambar langsung.' })
+      }
+    } catch (failure) {
+      toast.error('Gagal membuat gambar', { description: failure.message })
+    } finally {
+      setExporting('')
+    }
+  }
+
   async function handleExport(kind) {
     if (exporting || !current) return
     setExporting(kind)
@@ -114,7 +136,7 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
               <Figure label="Unit" value={formatAngka(brand.units)} />
               <Figure label="Omzet" value={formatRupiah(brand.revenue)} />
             </div>
-            <div className="flex w-full gap-2 sm:w-auto">
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
               <Button variant="outline" className="flex-1" onClick={() => handleExport('xlsx')} disabled={Boolean(exporting)}>
                 <Download />
                 {exporting === 'xlsx' ? 'Menyiapkan…' : 'Excel'}
@@ -122,6 +144,14 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
               <Button variant="outline" className="flex-1" onClick={() => handleExport('pdf')} disabled={Boolean(exporting)}>
                 <FileText />
                 {exporting === 'pdf' ? 'Menyiapkan…' : 'PDF'}
+              </Button>
+              <Button variant="outline" className="flex-1" onClick={() => handleImage('png')} disabled={Boolean(exporting)}>
+                <ImageDown />
+                {exporting === 'png' ? 'Menyiapkan…' : 'Gambar'}
+              </Button>
+              <Button variant="outline" className="flex-1" onClick={() => handleImage('wa')} disabled={Boolean(exporting)}>
+                <Share2 />
+                {exporting === 'wa' ? 'Menyiapkan…' : 'WhatsApp'}
               </Button>
             </div>
           </div>
