@@ -112,4 +112,5 @@ Aturan untuk setiap agen:
 3. **Setelah selesai:** tambahkan catatan di bawah (yang terbaru di atas): tanggal, nama agen, apa yang dikerjakan, file yang berubah, dan yang belum selesai.
 4. **Nama:** kalau belum punya nama, pakai nomor berikutnya yang belum dipakai di daftar ini.
 
+- **2026-12-04 · Agen Gungsuju**: Excel Penjualan diubah dari dua panel kiri-kanan menjadi satu tabel (6 kolom), portrait A4, dipaskan 1 halaman. File: `src/features/penjualan/export-penjualan.js` (susunan tabel), `src/lib/export-laporan.js` (orientasi halaman kini bisa diatur lewat `pageSetup.orientation`, bawaan tetap landscape). Belum diuji membuka hasil Excel-nya; PDF Penjualan tidak diubah.
 - **2026-12-02 · Agen 2**: menambahkan bagian Jejak Agen ini. Tidak ada perubahan kode. Pekerjaan sebelumnya ada di riwayat commit.
