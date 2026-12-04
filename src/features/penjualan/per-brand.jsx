@@ -8,6 +8,7 @@ import { NamaBarang } from '@/components/ui/nama-barang'
 import { ErrorNotice } from '@/components/ui/notice'
 import { useAsync } from '@/hooks/use-async'
 import { cn } from '@/lib/cn'
+import { importSegar } from '@/lib/import-segar'
 import { dayMonthLabel } from '@/lib/date'
 import { formatAngka, formatRupiah } from '@/lib/format'
 import { getSalesExport } from '@/services/queries'
@@ -65,7 +66,7 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
     if (exporting || !current) return
     setExporting(kind)
     try {
-      const { exportSalesExcel, exportSalesPdf } = await import('@/features/penjualan/export-penjualan')
+      const { exportSalesExcel, exportSalesPdf } = await importSegar(() => import('@/features/penjualan/export-penjualan'))
       const filter = { from, to, brand: current.name }
       if (kind === 'xlsx') exportSalesExcel(current.items, filter)
       else await exportSalesPdf(current.items, filter)

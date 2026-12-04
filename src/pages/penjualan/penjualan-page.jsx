@@ -19,6 +19,7 @@ import { PenjualanPerBrand } from '@/features/penjualan/per-brand'
 import { RekapBulanan } from '@/features/penjualan/rekap-bulanan'
 import { useAsync } from '@/hooks/use-async'
 import { cn } from '@/lib/cn'
+import { importSegar } from '@/lib/import-segar'
 import { formatAngka, formatRupiah } from '@/lib/format'
 import { addDaysISO, dayMonthLabel as dayLabel, monthNames, monthRange, todayISO } from '@/lib/date'
 import { usePencarianAwal } from '@/lib/pencarian-awal'
@@ -93,7 +94,7 @@ export function PenjualanPage() {
       if (rows.length === 0) toast.info('Tidak ada penjualan untuk diekspor')
       else if (kind === 'xlsx') setExcelPick({ rows, filter: exportFilter })
       else {
-        const { exportSalesPdf } = await import('@/features/penjualan/export-penjualan')
+        const { exportSalesPdf } = await importSegar(() => import('@/features/penjualan/export-penjualan'))
         await exportSalesPdf(rows, exportFilter)
       }
     } catch (failure) {
@@ -103,7 +104,7 @@ export function PenjualanPage() {
     }
   }
   async function confirmExcel(rows, brandName) {
-    const { exportSalesExcel } = await import('@/features/penjualan/export-penjualan')
+    const { exportSalesExcel } = await importSegar(() => import('@/features/penjualan/export-penjualan'))
     exportSalesExcel(rows, { ...excelPick.filter, brand: brandName })
   }
   async function handleCopyDay(date) {

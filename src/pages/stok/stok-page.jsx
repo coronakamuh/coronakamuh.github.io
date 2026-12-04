@@ -23,6 +23,7 @@ import { usePencarianAwal } from '@/lib/pencarian-awal'
 import { useStokMinusAwal } from '@/lib/stok-minus'
 import { usePageSize } from '@/lib/preferences'
 import { getStockData } from '@/services/queries'
+import { importSegar } from '@/lib/import-segar'
 
 const DEFAULT_PAGE_SIZE = 50
 
@@ -102,7 +103,7 @@ export function StokPage() {
   const [exportOpen, setExportOpen] = useState(false)
   const { run: runRecap, pending: recapPending } = useMutation(async (format, range) => {
     try {
-      const { loadRecap, exportRecapPdf, exportRecapExcel } = await import('@/features/stok/export-rekap')
+      const { loadRecap, exportRecapPdf, exportRecapExcel } = await importSegar(() => import('@/features/stok/export-rekap'))
       const recap = await loadRecap(range)
       if (!recap) {
         toast.info('Tidak ada barang dengan stok pada periode ini')
