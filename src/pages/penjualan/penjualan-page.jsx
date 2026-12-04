@@ -15,6 +15,7 @@ import { EditPenjualanDialog } from '@/features/penjualan/edit-penjualan-dialog'
 import { ExportExcelDialog } from '@/features/penjualan/export-excel-dialog'
 import { PanelPenjualan } from '@/features/penjualan/panel-penjualan'
 import { PenjualanForm } from '@/features/penjualan/penjualan-form'
+import { PenjualanPerBrand } from '@/features/penjualan/per-brand'
 import { RekapBulanan } from '@/features/penjualan/rekap-bulanan'
 import { useAsync } from '@/hooks/use-async'
 import { cn } from '@/lib/cn'
@@ -29,6 +30,7 @@ const DAYS_PER_PAGE = 4
 const tabOptions = [
   { value: 'transaksi', label: 'Transaksi' },
   { value: 'rekap', label: 'Rekap bulanan' },
+  { value: 'brand', label: 'Per brand' },
 ]
 function buildMonthOptions(startMonth, currentMonth) {
   const first = startMonth && startMonth <= currentMonth ? startMonth : currentMonth
@@ -206,7 +208,7 @@ export function PenjualanPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Segmented label="Tampilan halaman" value={tab} onValueChange={setTab} options={tabOptions} />
-        {tab === 'rekap' ? (
+        {tab === 'rekap' || tab === 'brand' ? (
           // Sejajar dengan tombol switch: tinggi, bingkai, dan latar disamakan.
           <Select
             id="rekap-bulan"
@@ -220,7 +222,9 @@ export function PenjualanPage() {
         ) : null}
       </div>
 
-      {tab === 'rekap' ? (
+      {tab === 'brand' ? (
+        <PenjualanPerBrand from={from} to={to} monthLabel={`${monthNames[Number(selectedMonth.slice(5, 7)) - 1]} ${selectedMonth.slice(0, 4)}`} />
+      ) : tab === 'rekap' ? (
         <RekapBulanan
           month={selectedMonth}
           onMonthChange={setSelectedMonth}
