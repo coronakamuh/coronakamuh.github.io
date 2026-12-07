@@ -47,7 +47,7 @@ async function getLastPrices() {
 /** Barang yang diarsipkan disembunyikan, kecuali termasukArsip: true. */
 export async function getStockData({ termasukArsip = false } = {}) {
   const [barang, stock, brands, prices] = await Promise.all([
-    fetchAll(() => supabase.from('barang').select('id, nama, brand_id, diarsipkan').order('id')),
+    fetchAll(() => supabase.from('barang').select('id, nama, brand_id, diarsipkan, harga').order('id')),
     fetchAll(() => supabase.from('v_stock').select('id, stok').order('id')),
     getBrands(),
     getLastPrices(),
@@ -65,7 +65,8 @@ export async function getStockData({ termasukArsip = false } = {}) {
       brandActive: brandActive.get(row.brand_id) === true,
       brand: brandName.get(row.brand_id) ?? '—',
       stock: stockOf.get(row.id) ?? 0,
-      price: prices.get(row.id) ?? null,
+      // Harga jual terakhir; bila belum pernah terjual, harga master dari impor Excel (kolom barang.harga).
+      price: prices.get(row.id) ?? (row.harga != null ? Number(row.harga) : null),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'id'))
   const brandNames = [...new Set(items.map((item) => item.brand).filter((name) => name !== '—'))].sort((a, b) =>
