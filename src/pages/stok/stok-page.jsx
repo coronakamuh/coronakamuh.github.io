@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, Package, Plus, Search, TriangleAlert, Boxes, ShoppingCart, Pencil, ArrowLeftRight, X } from 'lucide-react'
+import { Download, Package, Plus, Search, TriangleAlert, Boxes, ShoppingCart, Pencil, ArrowLeftRight, Upload, X } from 'lucide-react'
 import { PageTitle } from '@/components/layout/page-title'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader } from '@/components/ui/card'
@@ -17,7 +17,9 @@ import { BarangDialog } from '@/features/stok/barang-dialog'
 import { Modal } from '@/components/ui/dialog'
 import { DetailBarangDialog } from '@/features/stok/detail-barang-dialog'
 import { ExportRekapDialog } from '@/features/stok/export-rekap-dialog'
+import { ImporDialog } from '@/features/stok/impor-dialog'
 import { MutasiDialog } from '@/features/stok/mutasi-dialog'
+import { bangunIndeks, cariBarang } from '@/lib/cari-barang'
 import { formatAngka } from '@/lib/format'
 import { usePencarianAwal } from '@/lib/pencarian-awal'
 import { useStokMinusAwal } from '@/lib/stok-minus'
@@ -62,10 +64,12 @@ export function StokPage() {
   useEffect(() => setPage(1), [query, brand, onlyMinus, PAGE_SIZE])
 
   const items = data?.items ?? []
+  // Pencarian nama: tanda baca diabaikan ("02 60" = "02-60"), diurutkan dari awal nama dulu (lihat lib/cari-barang.js).
+  const indeks = useMemo(() => bangunIndeks(items, (item) => item.name), [items])
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return items.filter((item) => (!brand || item.brand === brand) && (!onlyMinus || item.stock < 0) && item.name.toLowerCase().includes(needle))
-  }, [items, query, brand, onlyMinus])
+    const cocokNama = query.trim() ? cariBarang(indeks, query, Infinity) : items
+    return cocokNama.filter((item) => (!brand || item.brand === brand) && (!onlyMinus || item.stock < 0))
+  }, [items, indeks, query, brand, onlyMinus])
   const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const totalStock = items.reduce((total, item) => total + Math.max(item.stock, 0), 0)
@@ -101,6 +105,7 @@ export function StokPage() {
   ]
 
   const [exportOpen, setExportOpen] = useState(false)
+  const [imporOpen, setImporOpen] = useState(false)
   const { run: runRecap, pending: recapPending } = useMutation(async (format, range) => {
     try {
       const { loadRecap, exportRecapPdf, exportRecapExcel } = await importSegar(() => import('@/features/stok/export-rekap'))
@@ -151,10 +156,16 @@ export function StokPage() {
           title="Daftar Produk"
           description={data ? `${formatAngka(filtered.length)} dari ${formatAngka(items.length)} barang.` : 'Cari barang dan kelola stok.'}
           action={
-            <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} disabled={recapPending} title="Ekspor rekap stok (PDF atau Excel)">
-              <Download />
-              Ekspor
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setImporOpen(true)} title="Impor barang dari Excel">
+                <Upload />
+                Impor
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} disabled={recapPending} title="Ekspor rekap stok (PDF atau Excel)">
+                <Download />
+                Ekspor
+              </Button>
+            </div>
           }
         />
         <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-2 px-4 pb-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:px-5">
@@ -251,6 +262,7 @@ export function StokPage() {
         onUbah={(item) => setDialog({ kind: 'ubah', item })}
       />
       <ExportRekapDialog open={exportOpen} onOpenChange={setExportOpen} pending={recapPending} onExport={runRecap} />
+      <ImporDialog open={imporOpen} onOpenChange={setImporOpen} brands={data?.brands ?? []} onDone={reload} />
       <MutasiDialog item={dialog?.kind === 'mutasi' ? dialog.item : null} onOpenChange={(open) => !open && setDialog(null)} onDone={reload} />
     </div>
   )
