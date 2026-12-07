@@ -3,7 +3,6 @@ import { Calendar, Hash, Package, Tag, X } from 'lucide-react'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Field, Input } from '@/components/ui/field'
 import { MoneyInput } from '@/components/ui/money-input'
-import { bangunIndeks, cariBarang } from '@/lib/cari-barang'
 import { cn } from '@/lib/cn'
 import { formatAngka, formatRupiah } from '@/lib/format'
 import { todayISO } from '@/lib/date'
@@ -35,9 +34,10 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
   const selected = options.find((option) => option.value === value.barangId)
   const [barangQuery, setBarangQuery] = useState(selected?.label ?? '')
   const [showMatches, setShowMatches] = useState(false)
-  // Rekomendasi muncul hanya saat mengetik; daftar lengkap tidak pernah ditampilkan. Tanda baca diabaikan ("02 60" = "02-60").
-  const indeks = useMemo(() => bangunIndeks(options, (option) => option.label), [options])
-  const matches = useMemo(() => cariBarang(indeks, barangQuery, 50), [indeks, barangQuery])
+  const matches = useMemo(() => {
+    const needle = barangQuery.trim().toLocaleLowerCase('id')
+    return needle ? options.filter((option) => option.label.toLocaleLowerCase('id').includes(needle)).slice(0, 50) : []
+  }, [options, barangQuery])
   useEffect(() => {
     if (selected) setBarangQuery(selected.label)
   }, [value.barangId, items])
