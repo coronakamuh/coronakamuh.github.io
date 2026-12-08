@@ -1164,3 +1164,6 @@
   box-shadow: var(--nm-raised-xs);
   clip-path: inset(-14px -18px 0 -18px);
 }
+/* Baris tab brand bisa digeser, tanpa batang gulir yang menimpa sambungan tab dan kartu. */
+.brand-tabs { scrollbar-width: none; }
+.brand-tabs::-webkit-scrollbar { display: none; }

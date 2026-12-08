@@ -109,7 +109,7 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
   }
 
   return (
-    <Tabs.Root value={current.key} onValueChange={setActive}>
+    <Tabs.Root value={current.key} onValueChange={setActive} className="w-full max-w-full min-w-0">
       <Tabs.List aria-label="Brand" className="brand-tabs -mb-px flex items-end overflow-x-auto pt-1">
         {brands.map((brand) => (
           <Tabs.Trigger
