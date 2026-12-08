@@ -110,16 +110,12 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
 
   return (
     <Tabs.Root value={current.key} onValueChange={setActive}>
-      <Tabs.List aria-label="Brand" className="-mb-px flex items-end gap-0.5 overflow-x-auto px-2 pt-1">
+      <Tabs.List aria-label="Brand" className="brand-tabs -mb-px flex items-end overflow-x-auto pt-1">
         {brands.map((brand) => (
           <Tabs.Trigger
             key={brand.key}
             value={brand.key}
-            className={cn(
-              'relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-t-xl border border-transparent px-3.5 text-sm whitespace-nowrap text-tinta-redup transition-colors hover:text-tinta sm:px-4',
-              'data-[state=active]:z-10 data-[state=active]:border-garis data-[state=active]:border-b-lembar data-[state=active]:bg-lembar data-[state=active]:font-bold data-[state=active]:text-pena',
-              'data-[state=inactive]:bg-kertas/60',
-            )}
+            className="brand-tab relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-t-xl border border-transparent px-3.5 text-sm whitespace-nowrap text-tinta-redup transition-colors hover:text-tinta data-[state=active]:font-bold data-[state=active]:text-pena sm:px-4"
           >
             {brand.name}
             <span className="rounded-full bg-garis-halus px-1.5 text-[11px] font-semibold tabular-nums">{formatAngka(brand.items.length)}</span>
@@ -128,7 +124,7 @@ export function PenjualanPerBrand({ from, to, monthLabel }) {
       </Tabs.List>
 
       {brands.map((brand) => (
-        <Tabs.Content key={brand.key} value={brand.key} className="dh-card overflow-hidden outline-none">
+        <Tabs.Content key={brand.key} value={brand.key} className={cn('brand-panel dh-card overflow-hidden outline-none', brand.key === brands[0].key && 'rounded-tl-none')}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-garis-halus p-3 sm:px-5 sm:py-4">
             <div className="flex flex-wrap gap-x-7 gap-y-2">
               <Figure label="Transaksi" value={formatAngka(brand.items.length)} />

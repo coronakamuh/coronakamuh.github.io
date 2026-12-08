@@ -1095,3 +1095,72 @@
 }
 :root[data-theme="skeu"] .perubahan[data-arah="naik"] { background-color: #138a5e; }
 :root[data-theme="skeu"] .perubahan[data-arah="turun"] { background-color: #b3301f; }
+
+/* --- Penjualan > Per brand: tab terpilih menyatu dengan kartu di bawahnya --------------------------------
+   Tab aktif dan kartu memakai warna dasar yang sama (--bt-bg, polos agar tidak ada garis sambungan),
+   garis atas kartu terputus di bawah tab, dan sudut bawah tab melengkung keluar (::before dan ::after).
+   Tab pertama yang aktif: sudut kiri atas kartu dibuat lurus (kelas rounded-tl-none di per-brand.jsx). */
+:root { --bt-bg: #ffffff; --bt-line: var(--color-garis); }
+:root[data-theme="kaca"] { --bt-bg: #f3f8fa; --bt-line: #d3e1e6; }
+:root[data-theme="glass"] { --bt-bg: #123c31; --bt-line: #3a6558; }
+:root[data-theme="neumorph"] { --bt-bg: var(--color-lembar); --bt-line: transparent; }
+:root[data-theme="skeu"] { --bt-bg: #fffdf8; --bt-line: var(--sk-line); }
+
+:root[data-theme] .brand-tabs {
+  position: relative;
+  z-index: 2;
+  padding: 4px 14px 0 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme] .brand-tab {
+  background: color-mix(in srgb, var(--bt-bg) 55%, transparent);
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+:root[data-theme] .brand-tab[data-state="active"] {
+  position: relative;
+  z-index: 3;
+  background: var(--bt-bg);
+  background-image: none;
+  border-color: var(--bt-line);
+  border-bottom-color: var(--bt-bg);
+  border-radius: 0.75rem 0.75rem 0 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+:root[data-theme] .brand-tab[data-state="active"]::before,
+:root[data-theme] .brand-tab[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+:root[data-theme] .brand-tab[data-state="active"]::before {
+  left: -13px;
+  background: radial-gradient(circle at 0 0, transparent 11px, var(--bt-line) 11px 12px, var(--bt-bg) 12px);
+}
+:root[data-theme] .brand-tab[data-state="active"]::after {
+  left: calc(100% + 1px);
+  background: radial-gradient(circle at 100% 0, transparent 11px, var(--bt-line) 11px 12px, var(--bt-bg) 12px);
+}
+:root[data-theme] .brand-tab[data-state="active"]:first-child::before { display: none; }
+:root[data-theme] .brand-panel {
+  background: var(--bt-bg);
+  border-color: var(--bt-line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme="skeu"] .brand-panel { background: var(--sk-paper); }
+/* Neumorph: tab aktif timbul seperti kartunya; bayangan bagian bawah dipotong agar tetap menyatu dengan kartu. */
+:root[data-theme="neumorph"] .brand-tab[data-state="active"] {
+  box-shadow: var(--nm-raised-xs);
+  clip-path: inset(-14px -18px 0 -18px);
+}
