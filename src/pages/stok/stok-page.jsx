@@ -101,10 +101,10 @@ export function StokPage() {
   ]
 
   const [exportOpen, setExportOpen] = useState(false)
-  const { run: runRecap, pending: recapPending } = useMutation(async (format, range) => {
+  const { run: runRecap, pending: recapPending } = useMutation(async (format, range, plan) => {
     try {
       const { loadRecap, exportRecapPdf, exportRecapExcel } = await importSegar(() => import('@/features/stok/export-rekap'))
-      const recap = await loadRecap(range)
+      const recap = await loadRecap(range, plan)
       if (!recap) {
         toast.info('Tidak ada barang dengan stok pada periode ini')
         return
@@ -250,7 +250,7 @@ export function StokPage() {
         onMutasi={(item) => setDialog({ kind: 'mutasi', item })}
         onUbah={(item) => setDialog({ kind: 'ubah', item })}
       />
-      <ExportRekapDialog open={exportOpen} onOpenChange={setExportOpen} pending={recapPending} onExport={runRecap} />
+      <ExportRekapDialog open={exportOpen} onOpenChange={setExportOpen} pending={recapPending} onExport={runRecap} brandNames={data?.brandNames ?? []} />
       <MutasiDialog item={dialog?.kind === 'mutasi' ? dialog.item : null} onOpenChange={(open) => !open && setDialog(null)} onDone={reload} />
     </div>
   )

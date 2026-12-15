@@ -83,6 +83,7 @@ export function buildStockRecap({ items, movements, dates }) {
 
 /** Teks sel: { main, sup, black } — main angka utama, sup angka kecil (atau ''), black = ada transaksi. */
 export function cellDisplay(cell) {
+  if (cell.blank) return { main: '', sup: '', black: false } // di luar rentang tampil brand itu
   if (cell.none) return { main: '—', sup: '', black: false }
   const main = String(Math.max(0, cell.opening))
   if (cell.hasTx) return { main, sup: cell.delta > 0 ? `+${cell.delta}` : String(cell.delta), black: true }
