@@ -1,0 +1,47 @@
+/* Animasi morph: bentuk, warna, bayangan, dan ukuran berubah mulus di semua komponen dan tema.
+   Halus dan cepat (200 ms). Otomatis mati bila perangkat diatur "kurangi gerakan".
+   Dimuat setelah index.css; hanya menambah transisi, tidak mengubah gaya apa pun. */
+:root {
+  --morph-dur: 200ms;
+  --morph-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 1. Perubahan keadaan (hover, tekan, fokus, aktif, pilih): sudut, warna, bayangan, ukuran. */
+:where(button, a, input, select, textarea, summary, [role="tab"], [role="option"], [role="combobox"], .dh-card, .badge, .ctl, tbody tr) {
+  transition-property: background-color, border-color, border-radius, color, fill, stroke, opacity, box-shadow, outline-color, transform, translate, scale, rotate;
+  transition-duration: var(--morph-dur);
+  transition-timing-function: var(--morph-ease);
+}
+
+/* 2. Dialog, menu pilihan, dan kalender: memuai dari titik pemicunya lalu menyusut saat ditutup. */
+@keyframes morph-masuk { from { opacity: 0; scale: 0.94; } to { opacity: 1; scale: 1; } }
+@keyframes morph-keluar { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.94; } }
+@keyframes morph-pudar-masuk { from { opacity: 0; } to { opacity: 1; } }
+@keyframes morph-pudar-keluar { from { opacity: 1; } to { opacity: 0; } }
+@keyframes morph-naik { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+[role="dialog"][data-state="open"],
+[role="listbox"][data-state="open"] {
+  transform-origin: var(--radix-popover-content-transform-origin, var(--radix-select-content-transform-origin, center));
+  animation: morph-masuk var(--morph-dur) var(--morph-ease);
+}
+[role="dialog"][data-state="closed"],
+[role="listbox"][data-state="closed"] {
+  transform-origin: var(--radix-popover-content-transform-origin, var(--radix-select-content-transform-origin, center));
+  animation: morph-keluar var(--morph-dur) var(--morph-ease) forwards;
+}
+/* Latar gelap di belakang dialog. */
+div.fixed.inset-0[data-state="open"] { animation: morph-pudar-masuk var(--morph-dur) ease-out; }
+div.fixed.inset-0[data-state="closed"] { animation: morph-pudar-keluar var(--morph-dur) ease-in forwards; }
+
+/* 3. Isi tab: naik dan muncul perlahan saat berganti tab. */
+[role="tabpanel"][data-state="active"] { animation: morph-naik var(--morph-dur) var(--morph-ease); }
+
+/* Hormati pengaturan "kurangi gerakan". */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}
