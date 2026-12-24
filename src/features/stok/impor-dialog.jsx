@@ -207,7 +207,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
         : 'Menyimpan, jangan tutup jendela ini.'
 
   return (
-    <Modal open={open} onOpenChange={handleOpenChange} title="Impor Excel" description={description} wide dirty={step === 'pratinjau' || step === 'simpan'}>
+    <Modal open={open} onOpenChange={handleOpenChange} title="Impor Excel" description={description} wide extraWide dirty={step === 'pratinjau' || step === 'simpan'}>
       <div className="mt-3 flex flex-col gap-3">
         {step === 'pilih' ? (
           <>
@@ -275,7 +275,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
             ) : null}
             <Segmented label="Isi pratinjau" size="sm" value={tab} onValueChange={setTab} options={tabOptions} />
 
-            <div className="max-h-64 overflow-y-auto rounded-lg border border-garis">
+            <div className="max-h-[max(16rem,calc(100svh-24rem))] overflow-y-auto rounded-lg border border-garis">
               {tab === 'baru' ? (
                 plan.baru.length === 0 ? (
                   <p className="p-4 text-sm text-tinta-redup">Tidak ada nama baru.</p>
