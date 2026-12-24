@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn'
 import { formatDisplay, todayISO } from '@/lib/date'
 import { formatAngka } from '@/lib/format'
 import { importSegar } from '@/lib/import-segar'
-import { kemiripan, norm } from '@/lib/impor-stok'
+import { kemiripanNama, norm } from '@/lib/impor-stok'
 import { jalankanImpor } from '@/services/impor'
 
 const MAKS_BYTE = 5 * 1024 * 1024
@@ -95,7 +95,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
       if (rencana.totalBaris === 0) throw new Error('Tidak ada baris data di bawah judul kolom.')
       setPlan(rencana)
       setFileName(file.name)
-      setChosen(new Set(rencana.baru.map((item) => item.baris))) // terisi di awal
+      setChosen(new Set()) // kosong di awal; "Pilih semua" mati
       setBrandOf(Object.fromEntries(rencana.baru.filter((item) => item.brandId).map((item) => [item.baris, item.brandId])))
       setModeOf({})
       setTargetOf({})
@@ -140,7 +140,12 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
     const kunci = norm(item.nama)
     const daftar = cari
       ? bebas.filter((lama) => norm(lama.name).includes(cari)).slice(0, 50)
-      : [...bebas].sort((a, b) => kemiripan(kunci, norm(b.name)) - kemiripan(kunci, norm(a.name))).slice(0, 30)
+      : bebas
+          .map((lama) => ({ lama, skor: kemiripanNama(kunci, norm(lama.name)) }))
+          .filter((entri) => entri.skor >= 0.3)
+          .sort((a, b) => b.skor - a.skor)
+          .slice(0, 3) // rekomendasi maksimal 3; selebihnya lewat kolom cari
+          .map((entri) => entri.lama)
     if (terpilih && !daftar.some((lama) => lama.id === terpilih)) {
       const lama = itemById.get(terpilih)
       if (lama) daftar.unshift(lama)
@@ -385,7 +390,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
                                     onChange={(event) => setTargetOf((current) => ({ ...current, [item.baris]: event.target.value ? Number(event.target.value) : undefined }))}
                                     disabled={!on}
                                   >
-                                    <option value="">{cariOf[item.baris] ? 'Pilih dari hasil pencarian…' : 'Pilih barang lama (urut paling mirip)…'}</option>
+                                    <option value="">{cariOf[item.baris] ? 'Pilih dari hasil pencarian…' : 'Rekomendasi barang lama (maks. 3) atau cari…'}</option>
                                     {kandidat(item).map((lama) => (
                                       <option key={lama.id} value={lama.id}>
                                         {lama.name} · {lama.brand} · stok {lama.stock}

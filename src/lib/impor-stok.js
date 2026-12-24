@@ -74,8 +74,8 @@ export function paling(namaNorm, daftar, ambang = 0.78) {
 }
 
 /**
- * Tebak brand dari awalan nama barang ("Excelent pintu kayu" -> brand "Excellent"). Hanya brand aktif.
- * Awalan harus sama persis dengan nama brand (per kata), atau mirip (salah ketik satu dua huruf) untuk nama brand >= 5 huruf.
+ * Tebak brand dari seluruh nama barang (kata brand boleh di mana saja; di awal sedikit lebih diutamakan) ("Excelent pintu kayu" -> brand "Excellent"). Hanya brand aktif.
+ * Kata brand harus sama persis (per kata), atau mirip (salah ketik satu dua huruf) untuk nama brand >= 5 huruf.
  * Bila beberapa brand cocok, yang paling mirip menang; seri: nama brand terpanjang. Mengembalikan brand atau null.
  */
 export function tebakBrand(nama, brands) {
@@ -85,14 +85,20 @@ export function tebakBrand(nama, brands) {
   for (const brand of brands) {
     if (!brand.active) continue
     const kunci = norm(brand.name)
+    if (!kunci) continue
     const jumlahKata = kunci.split(' ').length
-    if (!kunci || kata.length <= jumlahKata - 1) continue
-    const awalan = kata.slice(0, jumlahKata).join(' ')
     let nilai = 0
-    if (awalan === kunci) nilai = 1
-    else if (kunci.length >= 5) {
-      const mirip = kemiripan(awalan, kunci)
-      if (mirip >= 0.85) nilai = mirip
+    // Cari di seluruh nama (bukan hanya awalan): geser jendela kata. Di awal nama diberi sedikit bonus.
+    for (let mulai = 0; mulai + jumlahKata <= kata.length; mulai += 1) {
+      const potongan = kata.slice(mulai, mulai + jumlahKata).join(' ')
+      let cocok = 0
+      if (potongan === kunci) cocok = 1
+      else if (kunci.length >= 5) {
+        const mirip = kemiripan(potongan, kunci)
+        if (mirip >= 0.85) cocok = mirip
+      }
+      if (cocok && mulai > 0) cocok -= 0.04
+      if (cocok > nilai) nilai = cocok
     }
     if (nilai > skor || (nilai === skor && nilai > 0 && terbaik && kunci.length > norm(terbaik.name).length)) {
       skor = nilai
@@ -100,6 +106,16 @@ export function tebakBrand(nama, brands) {
     }
   }
   return terbaik
+}
+
+/** Kemiripan seluruh nama: yang terbesar dari kemiripan huruf dan kesamaan kata (urutan kata tidak penting). */
+export function kemiripanNama(a, b) {
+  const x = new Set(a.split(' ').filter(Boolean))
+  const y = new Set(b.split(' ').filter(Boolean))
+  let sama = 0
+  for (const kata of x) if (y.has(kata)) sama += 1
+  const kata = x.size + y.size ? (2 * sama) / (x.size + y.size) : 0
+  return Math.max(kemiripan(a, b), kata)
 }
 
 /**
