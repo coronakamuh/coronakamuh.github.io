@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Modal } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/field'
 import { FormMessage } from '@/components/ui/form-error'
 import { MoneyInput } from '@/components/ui/money-input'
@@ -11,8 +12,9 @@ import { SettingGroup } from '@/features/pengaturan/setting-ui'
 import { useAsync } from '@/hooks/use-async'
 import { useMutation } from '@/hooks/use-mutation'
 import { cn } from '@/lib/cn'
+import { formatAngka } from '@/lib/format'
 import { parseTarget } from '@/lib/validation'
-import { simpanTarget, tambahBrand, ubahStatusBrand } from '@/services/brands'
+import { hapusBrand, ringkasanBrand, simpanTarget, tambahBrand, ubahStatusBrand } from '@/services/brands'
 import { getBrands, getTargets } from '@/services/queries'
 
 async function loadBrandTarget() {
@@ -42,7 +44,7 @@ function Saklar({ checked, onChange, disabled, label }) {
 }
 
 /** Satu baris brand: nama, target per bulan (tersimpan otomatis saat kolom ditinggalkan), dan saklar aktif. */
-function BrandRow({ brand, busy, onToggle }) {
+function BrandRow({ brand, busy, onToggle, onDelete }) {
   const initial = brand.target === null ? '' : String(brand.target)
   const [text, setText] = useState(initial)
   const [saved, setSaved] = useState(initial)
@@ -101,11 +103,67 @@ function BrandRow({ brand, busy, onToggle }) {
           label={`${brand.active ? 'Nonaktifkan' : 'Aktifkan'} brand ${brand.name}`}
           onChange={(next) => onToggle(brand, next)}
         />
+        <Button variant="ghost" size="icon-sm" disabled={busy} onClick={() => onDelete(brand)} aria-label={`Hapus brand ${brand.name}`} title="Hapus brand">
+          <Trash2 className="text-bahaya" />
+        </Button>
       </div>
       <div className="mt-1 empty:hidden">
         <FormMessage>{error}</FormMessage>
       </div>
     </li>
+  )
+}
+
+/** Dialog hapus brand: menampilkan data yang ikut hilang, lalu meminta nama brand diketik ulang. */
+function HapusBrandDialog({ brand, onClose, onDone }) {
+  const { data, error, loading } = useAsync(() => ringkasanBrand(brand), [brand.id])
+  const [ketik, setKetik] = useState('')
+  const [pesan, setPesan] = useState('')
+  const hapus = useMutation(hapusBrand)
+  const cocok = ketik.trim() === brand.name
+
+  async function eksekusi() {
+    setPesan('')
+    try {
+      const hasil = await hapus.run({ id: brand.id, nama: brand.name })
+      if (!hasil) return
+      toast.success('Brand dihapus', { description: `${brand.name}: ${hasil.barang} barang, ${hasil.penjualan} penjualan, ${hasil.mutasi} mutasi` })
+      onDone()
+    } catch (failure) {
+      setPesan(failure.message)
+    }
+  }
+
+  return (
+    <Modal
+      open
+      dirty={hapus.pending}
+      onOpenChange={(open) => !open && !hapus.pending && onClose()}
+      title={`Hapus brand ${brand.name}`}
+      description="Penghapusan permanen dan tidak bisa dikembalikan."
+    >
+      <div className="space-y-3">
+        {error ? <FormMessage>{error.message}</FormMessage> : null}
+        {loading && !data ? <p className="text-sm text-tinta-redup">Memeriksa data brand…</p> : null}
+        {data ? (
+          <FormMessage>
+            {data.barang + data.penjualan + data.mutasi === 0
+              ? 'Brand ini belum punya barang atau penjualan. Hanya brand dan targetnya yang dihapus.'
+              : `Ikut terhapus permanen: ${formatAngka(data.barang)} barang, ${formatAngka(data.penjualan)} penjualan, dan ${formatAngka(data.mutasi)} mutasi stok, beserta target brand. Omzet dan laporan lama yang memuat brand ini ikut berubah.`}
+          </FormMessage>
+        ) : null}
+        <Input aria-label="Ketik nama brand untuk konfirmasi" placeholder={`Ketik "${brand.name}" untuk lanjut`} value={ketik} onChange={(event) => setKetik(event.target.value)} autoComplete="off" />
+        {pesan ? <FormMessage>{pesan}</FormMessage> : null}
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} disabled={hapus.pending}>
+            Batal
+          </Button>
+          <Button onClick={eksekusi} disabled={!data || !cocok || hapus.pending} className="bg-bahaya text-white hover:bg-bahaya/90">
+            {hapus.pending ? 'Menghapus…' : 'Hapus permanen'}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   )
 }
 
@@ -115,6 +173,7 @@ export function BrandTarget() {
   const [nama, setNama] = useState('')
   const [formError, setFormError] = useState('')
   const [busyId, setBusyId] = useState(null)
+  const [hapus, setHapus] = useState(null)
   const add = useMutation(tambahBrand)
   const toggle = useMutation(ubahStatusBrand)
 
@@ -179,11 +238,21 @@ export function BrandTarget() {
         {loading && !data ? <p className="px-3.5 py-3 text-sm text-tinta-redup">Memuat data…</p> : null}
         <ul className="divide-y divide-garis-halus">
           {(data ?? []).map((brand) => (
-            <BrandRow key={brand.id} brand={brand} busy={busyId === brand.id} onToggle={handleToggle} />
+            <BrandRow key={brand.id} brand={brand} busy={busyId === brand.id} onToggle={handleToggle} onDelete={setHapus} />
           ))}
         </ul>
-        <p className="px-3.5 py-2 text-xs text-tinta-redup">Target tersimpan otomatis saat kolom ditinggalkan. Kosongkan untuk menandai belum diatur. Brand nonaktif tidak muncul di pilihan barang baru; data lamanya tetap aman.</p>
+        <p className="px-3.5 py-2 text-xs text-tinta-redup">Target tersimpan otomatis saat kolom ditinggalkan. Kosongkan untuk menandai belum diatur. Brand nonaktif tidak muncul di pilihan barang baru; data lamanya tetap aman. Ikon tempat sampah menghapus brand beserta seluruh barang, penjualan, dan mutasinya secara permanen.</p>
       </SettingGroup>
+      {hapus ? (
+        <HapusBrandDialog
+          brand={hapus}
+          onClose={() => setHapus(null)}
+          onDone={() => {
+            setHapus(null)
+            reload()
+          }}
+        />
+      ) : null}
     </div>
   )
 }

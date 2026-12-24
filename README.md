@@ -2,7 +2,7 @@
 
 Dhouse Digital: aplikasi Inventory & Sales Management untuk pencatatan penjualan, pengelolaan barang, stok, mutasi barang, dan laporan.
 
-Status: **fitur tulis aktif** sesuai pemetaan database. Penjualan (catat dan ubah), barang masuk/keluar/adjust, tambah dan ubah barang, serta target brand disimpan lewat fungsi database yang sudah ada. Tidak ada hapus penjualan, tidak ada hapus barang. Halaman Stok Barang punya detail barang, kebutuhan PO, serta ekspor PDF dan Excel (dibuat di browser, tanpa pustaka tambahan).
+Status: **fitur tulis aktif** sesuai pemetaan database. Penjualan (catat dan ubah), barang masuk/keluar/adjust, tambah dan ubah barang, serta target brand disimpan lewat fungsi database yang sudah ada. Penjualan dan barang tanpa riwayat bisa dihapus (lihat Pengaturan), dan brand bisa dihapus permanen beserta seluruh datanya. Halaman Stok Barang punya detail barang, kebutuhan PO, serta ekspor PDF dan Excel (dibuat di browser, tanpa pustaka tambahan).
 
 ## Teknologi
 
@@ -112,6 +112,9 @@ Aturan untuk setiap agen:
 3. **Setelah selesai:** tambahkan catatan di bawah (yang terbaru di atas): tanggal, nama agen, apa yang dikerjakan, file yang berubah, dan yang belum selesai.
 4. **Nama:** kalau belum punya nama, pakai nomor berikutnya yang belum dipakai di daftar ini.
 
+- **2026-12-24 · Agen 3**: fitur Hapus brand permanen di Pengaturan > Brand (ikon tempat sampah per baris). Dialog menampilkan jumlah barang, penjualan, dan mutasi yang ikut hilang, dan nama brand harus diketik ulang. Penghapusan lewat fungsi database baru `hapus_brand_aman(p_brand_id, p_nama_konfirmasi)` (atomik: penjualan, mutasi, barang, target, brand; hanya admin; salinan SQL di `supabase/hapus_brand_aman.sql`). Fungsi itu SUDAH diterapkan ke database produksi atas persetujuan pemilik dan diuji dengan data contoh yang di-rollback. File: `src/services/brands.js` (`ringkasanBrand`, `hapusBrand`), `src/features/pengaturan/brand-target.jsx`. Dialog diuji di Chromium dengan server Supabase tiruan; belum dicoba di aplikasi sungguhan.
+- **2026-12-16 · Agen 3**: animasi morph halus (200 ms) di semua komponen: transisi bentuk, warna, dan bayangan, dialog dan menu memuai dari pemicunya, isi tab naik pelan. Mati otomatis bila perangkat memilih kurangi gerakan. File: `src/styles/morph.css` (baru), `src/main.jsx` (satu baris import). Diuji di Chromium (tema Skeu); tema lain belum dilihat.
+- **2026-12-15 · Agen 3**: kartu angka di Stok Barang diringkas (tinggi 120 px menjadi 94 px di layar 480 px). Dashboard tidak berubah: `StatCard` mendapat opsi `compact` yang hanya dipakai di Stok. File: `src/components/ui/stat-card.jsx`, `src/pages/stok/stok-page.jsx`. Diuji di Chromium (tema Skeu).
 - **2026-12-15 · Agen Gungsuju**: Skeu, ikon kartu angka dilembutkan: kancing krem timbul dengan gambar ikon berwarna aksen (tanpa bulatan hijau mengilap dan cincin kuningan). File: `src/styles/index.css` (blok `.stat-ikon` Skeu). Belum dilihat di layar.
 - **2026-12-15 · Agen Gungsuju**: Ekspor Rekap Stok (PDF dan Excel) kini bisa memilih brand yang dimasukkan (centang + Semua brand) dan tiap brand boleh diberi rentang tanggal sendiri ("Atur tanggal"); sel di luar rentang brand itu dikosongkan dan legenda ditambah keterangannya. File: `src/features/stok/export-rekap-dialog.jsx`, `export-rekap.js` (`loadRecap(range, plan)`), `src/lib/rekap-stok.js` (`cell.blank`), `src/lib/rekap-rentang.js` (`defaultRange`), `src/pages/stok/stok-page.jsx`. Belum diuji di layar.
 - **2026-12-09 · Agen Gungsuju**: perbaikan Per brand di HP: halaman melebar ke samping karena baris tab tidak boleh menyempit (`min-w-0` pada Tabs.Root) dan batang gulir tab menimpa sambungan tab (disembunyikan). File: `per-brand.jsx`, `index.css`. Belum diuji di layar.
