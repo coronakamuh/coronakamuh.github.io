@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn'
 import { formatDisplay, todayISO } from '@/lib/date'
 import { formatAngka } from '@/lib/format'
 import { importSegar } from '@/lib/import-segar'
+import { kemiripan, norm } from '@/lib/impor-stok'
 import { jalankanImpor } from '@/services/impor'
 
 const MAKS_BYTE = 5 * 1024 * 1024
@@ -41,6 +42,9 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
   const [tab, setTab] = useState('baru')
   const [chosen, setChosen] = useState(() => new Set()) // baris Excel barang baru yang dicentang
   const [brandOf, setBrandOf] = useState({}) // { [baris]: brandId } pilihan brand barang baru
+  const [modeOf, setModeOf] = useState({}) // { [baris]: 'baru' | 'ganti' } (bawaan 'baru')
+  const [targetOf, setTargetOf] = useState({}) // { [baris]: id barang lama yang diganti namanya }
+  const [cariOf, setCariOf] = useState({}) // { [baris]: teks pencarian barang lama }
   const [progress, setProgress] = useState([0, 0])
   const [result, setResult] = useState(null)
   const input = useRef(null)
@@ -53,6 +57,9 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
     setFileName('')
     setChosen(new Set())
     setBrandOf({})
+    setModeOf({})
+    setTargetOf({})
+    setCariOf({})
     setResult(null)
     setTab('baru')
   }
@@ -90,6 +97,9 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
       setFileName(file.name)
       setChosen(new Set(rencana.baru.map((item) => item.baris))) // terisi di awal
       setBrandOf(Object.fromEntries(rencana.baru.filter((item) => item.brandId).map((item) => [item.baris, item.brandId])))
+      setModeOf({})
+      setTargetOf({})
+      setCariOf({})
       setTab(rencana.baru.length ? 'baru' : rencana.ubah.length ? 'ubah' : 'lewati')
       setStep('pratinjau')
     } catch (failure) {
@@ -100,14 +110,43 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
   }
 
   const brandAktif = useMemo(() => brands.filter((brand) => brand.active), [brands])
+  const itemById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items])
+  const dipilih = useMemo(() => (plan ? plan.baru.filter((item) => chosen.has(item.baris)) : []), [plan, chosen])
   const baruDipilih = useMemo(
-    () => (plan ? plan.baru.filter((item) => chosen.has(item.baris)).map((item) => ({ ...item, brandId: brandOf[item.baris] ?? null })) : []),
-    [plan, chosen, brandOf],
+    () => dipilih.filter((item) => (modeOf[item.baris] ?? 'baru') === 'baru').map((item) => ({ ...item, brandId: brandOf[item.baris] ?? null })),
+    [dipilih, modeOf, brandOf],
+  )
+  const gantiDipilih = useMemo(
+    () =>
+      dipilih
+        .filter((item) => modeOf[item.baris] === 'ganti')
+        .map((item) => {
+          const lama = itemById.get(targetOf[item.baris])
+          return { baris: item.baris, id: lama?.id ?? null, namaLama: lama?.name ?? '', namaBaru: item.nama, brandId: lama?.brandId ?? null, sekarang: lama?.stock ?? 0, baru: item.stok }
+        }),
+    [dipilih, modeOf, targetOf, itemById],
   )
   const tanpaBrand = baruDipilih.filter((item) => !item.brandId).length
+  const tanpaTarget = gantiDipilih.filter((item) => !item.id).length
   const jumlahUbah = plan?.ubah.length ?? 0
-  const tidakAda = baruDipilih.length + jumlahUbah === 0
-  const belumLengkap = tanpaBrand > 0
+  const tidakAda = dipilih.length + jumlahUbah === 0
+  const belumLengkap = tanpaBrand + tanpaTarget > 0
+  // Barang lama yang boleh jadi target ganti nama: namanya tidak ada di file, dan belum dipilih di baris lain.
+  const targetTerpakai = new Set(Object.entries(targetOf).filter(([baris]) => modeOf[baris] === 'ganti').map(([, id]) => id))
+  const kandidat = (item) => {
+    const cari = norm(cariOf[item.baris] ?? '')
+    const terpilih = targetOf[item.baris]
+    const bebas = items.filter((lama) => !plan.cocokIds.includes(lama.id) && (lama.id === terpilih || !targetTerpakai.has(lama.id)))
+    const kunci = norm(item.nama)
+    const daftar = cari
+      ? bebas.filter((lama) => norm(lama.name).includes(cari)).slice(0, 50)
+      : [...bebas].sort((a, b) => kemiripan(kunci, norm(b.name)) - kemiripan(kunci, norm(a.name))).slice(0, 30)
+    if (terpilih && !daftar.some((lama) => lama.id === terpilih)) {
+      const lama = itemById.get(terpilih)
+      if (lama) daftar.unshift(lama)
+    }
+    return daftar
+  }
   const banyakBermasalah = plan ? plan.lewati.length * 2 > plan.totalBaris : false
 
   const toggleBaru = (baris) =>
@@ -126,11 +165,11 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
   async function handleSimpan() {
     if (belumLengkap) return
     setStep('simpan')
-    setProgress([0, baruDipilih.length + jumlahUbah])
-    const hasil = await jalankanImpor({ baru: baruDipilih, ubah: plan.ubah, tanggal: today }, (selesai, total) => setProgress([selesai, total]))
+    setProgress([0, baruDipilih.length + gantiDipilih.length + jumlahUbah])
+    const hasil = await jalankanImpor({ baru: baruDipilih, ubah: plan.ubah, ganti: gantiDipilih, tanggal: today }, (selesai, total) => setProgress([selesai, total]))
     setResult(hasil)
     setStep('hasil')
-    if (hasil.dibuat + hasil.disesuaikan > 0) onDone?.()
+    if (hasil.dibuat + hasil.diganti + hasil.disesuaikan > 0) onDone?.()
   }
 
   const tabOptions = plan
@@ -153,7 +192,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
               <p className="mb-1 font-semibold text-tinta">Format file (.xlsx, sheet pertama, judul di baris 1)</p>
               <p>
                 Kolom <b>Nama Barang</b> dan <b>Stok</b> (kolom Brand boleh ada, boleh tidak). Barang yang sudah ada: stoknya disesuaikan menjadi angka di file (dicatat sebagai adjust). Nama yang belum ada: dibuat sebagai
-                barang baru dengan stok awal sesuai file. Di pratinjau kamu memilih brand-nya (wajib) dan boleh membatalkan centang nama yang salah.
+                barang baru dengan stok awal sesuai file. Di pratinjau kamu memilih brand-nya (wajib), atau menandainya sebagai ganti nama barang lama (stok dan riwayat ikut barang itu), dan boleh membatalkan centang nama yang salah.
               </p>
             </div>
             <input ref={input} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={handleFile} tabIndex={-1} aria-hidden="true" />
@@ -257,21 +296,79 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
                                   Brand di file: "{item.brandAsal}" tidak dikenali{item.saran ? `, mungkin ${item.saran}` : ''}.
                                 </p>
                               ) : null}
-                              <select
-                                aria-label={`Brand untuk ${item.nama}`}
-                                aria-invalid={kosong || undefined}
-                                className={cn('ctl mt-1.5 h-9 w-full rounded-lg border bg-lembar px-2 text-sm', kosong ? 'border-bahaya' : 'border-garis')}
-                                value={brandOf[item.baris] ?? ''}
-                                onChange={(event) => setBrandOf((current) => ({ ...current, [item.baris]: event.target.value ? Number(event.target.value) : undefined }))}
-                                disabled={!on}
-                              >
-                                <option value="">Pilih brand…</option>
-                                {brandAktif.map((brand) => (
-                                  <option key={brand.id} value={brand.id}>
-                                    {brand.name}
-                                  </option>
+                              <div role="radiogroup" aria-label={`Cara memasukkan ${item.nama}`} className="mt-1.5 inline-flex rounded-lg border border-garis p-0.5 text-xs font-semibold">
+                                {[
+                                  ['baru', 'Barang baru'],
+                                  ['ganti', 'Ganti nama barang lama'],
+                                ].map(([mode, teksMode]) => (
+                                  <button
+                                    key={mode}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={(modeOf[item.baris] ?? 'baru') === mode}
+                                    disabled={!on}
+                                    onClick={() => setModeOf((current) => ({ ...current, [item.baris]: mode }))}
+                                    className={cn('rounded-md px-2.5 py-1.5 transition-colors', (modeOf[item.baris] ?? 'baru') === mode ? 'bg-tombol text-white' : 'text-tinta-redup hover:text-tinta')}
+                                  >
+                                    {teksMode}
+                                  </button>
                                 ))}
-                              </select>
+                              </div>
+                              {(modeOf[item.baris] ?? 'baru') === 'baru' ? (
+                                <select
+                                  aria-label={`Brand untuk ${item.nama}`}
+                                  aria-invalid={kosong || undefined}
+                                  className={cn('ctl mt-1.5 h-9 w-full rounded-lg border bg-lembar px-2 text-sm', kosong ? 'border-bahaya' : 'border-garis')}
+                                  value={brandOf[item.baris] ?? ''}
+                                  onChange={(event) => setBrandOf((current) => ({ ...current, [item.baris]: event.target.value ? Number(event.target.value) : undefined }))}
+                                  disabled={!on}
+                                >
+                                  <option value="">Pilih brand…</option>
+                                  {brandAktif.map((brand) => (
+                                    <option key={brand.id} value={brand.id}>
+                                      {brand.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <div className="mt-1.5 space-y-1.5">
+                                  <input
+                                    type="search"
+                                    aria-label={`Cari barang lama untuk ${item.nama}`}
+                                    placeholder="Cari barang lama…"
+                                    className="ctl h-9 w-full rounded-lg border border-garis bg-lembar px-2 text-sm"
+                                    value={cariOf[item.baris] ?? ''}
+                                    onChange={(event) => setCariOf((current) => ({ ...current, [item.baris]: event.target.value }))}
+                                    disabled={!on}
+                                  />
+                                  <select
+                                    aria-label={`Barang lama yang diganti namanya menjadi ${item.nama}`}
+                                    aria-invalid={(on && !targetOf[item.baris]) || undefined}
+                                    className={cn('ctl h-9 w-full rounded-lg border bg-lembar px-2 text-sm', on && !targetOf[item.baris] ? 'border-bahaya' : 'border-garis')}
+                                    value={targetOf[item.baris] ?? ''}
+                                    onChange={(event) => setTargetOf((current) => ({ ...current, [item.baris]: event.target.value ? Number(event.target.value) : undefined }))}
+                                    disabled={!on}
+                                  >
+                                    <option value="">{cariOf[item.baris] ? 'Pilih dari hasil pencarian…' : 'Pilih barang lama (urut paling mirip)…'}</option>
+                                    {kandidat(item).map((lama) => (
+                                      <option key={lama.id} value={lama.id}>
+                                        {lama.name} · {lama.brand} · stok {lama.stock}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  {item.miripId && targetOf[item.baris] !== item.miripId && !plan.cocokIds.includes(item.miripId) ? (
+                                    <button type="button" className="text-xs font-semibold text-pena" disabled={!on} onClick={() => setTargetOf((current) => ({ ...current, [item.baris]: item.miripId }))}>
+                                      Pilih yang mirip: {item.mirip}
+                                    </button>
+                                  ) : null}
+                                  {targetOf[item.baris] && itemById.get(targetOf[item.baris]) ? (
+                                    <p className="text-xs text-tinta-redup">
+                                      {itemById.get(targetOf[item.baris]).name} → <b>{item.nama}</b>. Brand tetap {itemById.get(targetOf[item.baris]).brand}. Stok{' '}
+                                      {itemById.get(targetOf[item.baris]).stock === item.stok ? `tetap ${formatAngka(item.stok)}` : `${formatAngka(itemById.get(targetOf[item.baris]).stock)} → ${formatAngka(item.stok)}`}.
+                                    </p>
+                                  ) : null}
+                                </div>
+                              )}
                             </div>
                           </li>
                         )
@@ -327,8 +424,8 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
               {tidakAda
                 ? 'Belum ada yang akan disimpan. Centang barang baru di tab "Baru", atau perbaiki file lalu pilih ulang.'
                 : belumLengkap
-                  ? `${tanpaBrand} barang baru belum dipilih brand-nya (tab "Baru"). Pilih brand atau hilangkan centangnya.`
-                  : `Akan dibuat ${baruDipilih.length} barang baru dan ${jumlahUbah} stok disesuaikan, dicatat tanggal ${formatDisplay(today)}. Barang yang tidak ada di file tidak diubah.`}
+                  ? `${tanpaBrand + tanpaTarget} baris di tab "Baru" belum lengkap (${tanpaBrand ? `${tanpaBrand} belum dipilih brand-nya` : ''}${tanpaBrand && tanpaTarget ? ', ' : ''}${tanpaTarget ? `${tanpaTarget} belum dipilih barang lama yang diganti namanya` : ''}). Lengkapi atau hilangkan centangnya.`
+                  : `Akan dibuat ${baruDipilih.length} barang baru, ${gantiDipilih.length} barang diganti nama, dan ${jumlahUbah} stok disesuaikan, dicatat tanggal ${formatDisplay(today)}. Barang yang tidak ada di file tidak diubah.`}
             </p>
             <div className="flex gap-2">
               <Button type="button" variant="outline" className="flex-1" onClick={reset}>
@@ -356,7 +453,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
         {step === 'hasil' && result ? (
           <>
             <p className="text-sm">
-              <b>{formatAngka(result.dibuat)}</b> barang baru dibuat dan <b>{formatAngka(result.disesuaikan)}</b> stok disesuaikan.
+              <b>{formatAngka(result.dibuat)}</b> barang baru dibuat, <b>{formatAngka(result.diganti)}</b> barang diganti nama, dan <b>{formatAngka(result.disesuaikan)}</b> stok disesuaikan.
               {result.gagal.length ? ` ${formatAngka(result.gagal.length)} gagal.` : ''}
             </p>
             {result.gagal.length ? (

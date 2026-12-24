@@ -3,7 +3,7 @@
 
 export const NAMA_MAKS = 150
 
-const norm = (teks) => String(teks ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
+export const norm = (teks) => String(teks ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
 const teks = (nilai) => (nilai === undefined || nilai === null ? '' : String(nilai).replace(/\s+/g, ' ').trim())
 
 const JUDUL = {
@@ -75,8 +75,8 @@ export function paling(namaNorm, daftar, ambang = 0.78) {
 
 /**
  * baris: hasil bacaXlsx (baris 1 = judul). barang: [{ id, name, brand, stock }] di aplikasi. brands: [{ id, name, active }].
- * Hasil: { baru, ubah, sama, lewati, totalBaris }.
- *  baru:  [{ baris, nama, brandId, brandAsal, saran, stok, mirip }]
+ * Hasil: { baru, ubah, sama, lewati, totalBaris, cocokIds }  (cocokIds = id barang lama yang namanya ada di file, tidak boleh jadi target ganti nama).
+ *  baru:  [{ baris, nama, brandId, brandAsal, saran, stok, mirip, miripId }]
  *         brandId = brand dari kolom Brand di file bila cocok dan aktif, selain itu null (dipilih di pratinjau; brand wajib).
  *         brandAsal = teks brand di file yang tidak dikenali (untuk petunjuk), saran = nama brand yang mirip.
  *  ubah:  [{ baris, id, nama, brand, sekarang, baru, selisih }]
@@ -92,11 +92,11 @@ export function susunRencana({ baris, barang, brands }) {
     const kunci = norm(item.name)
     barangPerNama.set(kunci, [...(barangPerNama.get(kunci) ?? []), item])
   }
-  const daftarBarang = [...barangPerNama.entries()].map(([kunci, [item]]) => ({ kunci, nama: item.name }))
+  const daftarBarang = [...barangPerNama.entries()].map(([kunci, [item]]) => ({ kunci, nama: item.name, id: item.id }))
   const brandPerNama = new Map(brands.map((brand) => [norm(brand.name), brand]))
   const daftarBrand = [...brandPerNama.entries()].map(([kunci, brand]) => ({ kunci, nama: brand.name }))
 
-  const hasil = { baru: [], ubah: [], sama: 0, lewati: [], totalBaris: 0 }
+  const hasil = { baru: [], ubah: [], sama: 0, lewati: [], totalBaris: 0, cocokIds: [] }
   const terlihat = new Set()
   for (let i = 1; i < baris.length; i += 1) {
     const sel = baris[i] ?? []
@@ -135,6 +135,7 @@ export function susunRencana({ baris, barang, brands }) {
         continue
       }
       const [item] = cocok
+      hasil.cocokIds.push(item.id)
       if (item.stock === stok) hasil.sama += 1
       else hasil.ubah.push({ baris: nomor, id: item.id, nama: item.name, brand: item.brand, sekarang: item.stock, baru: stok, selisih: stok - item.stock })
       continue
@@ -153,6 +154,7 @@ export function susunRencana({ baris, barang, brands }) {
       saran: saran ? saran.nama : '',
       stok,
       mirip: mirip ? mirip.nama : '',
+      miripId: mirip ? mirip.id : null,
     })
   }
   hasil.lewati.sort((a, b) => a.baris - b.baris)

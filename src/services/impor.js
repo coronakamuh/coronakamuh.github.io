@@ -1,15 +1,16 @@
 // Menyimpan hasil impor stok. Memakai jalur yang sama dengan form biasa: tambahBarang dan catatMutasi (adjust, fungsi database atomik).
 import { catatMutasi } from '@/services/movements'
-import { tambahBarang } from '@/services/items'
+import { tambahBarang, ubahBarang } from '@/services/items'
 
 /**
  * baru: [{ nama, brandId, stok }], ubah: [{ id, nama, sekarang, baru }], tanggal: 'YYYY-MM-DD' (hari ini).
+ * ganti: [{ id, namaLama, namaBaru, brandId, sekarang, baru }] = barang lama diganti namanya (brand tetap), lalu stok disesuaikan bila angkanya beda.
  * Berurutan, satu per satu. Yang gagal tidak menghentikan sisanya. onProgress(selesai, total).
- * Mengembalikan { dibuat, disesuaikan, gagal: [{ nama, alasan }] }.
+ * Mengembalikan { dibuat, diganti, disesuaikan, gagal: [{ nama, alasan }] }.
  */
-export async function jalankanImpor({ baru, ubah, tanggal }, onProgress = () => {}) {
-  const total = baru.length + ubah.length
-  const hasil = { dibuat: 0, disesuaikan: 0, gagal: [] }
+export async function jalankanImpor({ baru, ubah, ganti = [], tanggal }, onProgress = () => {}) {
+  const total = baru.length + ubah.length + ganti.length
+  const hasil = { dibuat: 0, diganti: 0, disesuaikan: 0, gagal: [] }
   let selesai = 0
   for (const item of baru) {
     try {
@@ -17,6 +18,27 @@ export async function jalankanImpor({ baru, ubah, tanggal }, onProgress = () => 
       hasil.dibuat += 1
     } catch (error) {
       hasil.gagal.push({ nama: item.nama, alasan: error.message })
+    }
+    selesai += 1
+    onProgress(selesai, total)
+  }
+  for (const item of ganti) {
+    try {
+      await ubahBarang({ id: item.id, nama: item.namaBaru, brandId: item.brandId })
+      hasil.diganti += 1
+    } catch (error) {
+      hasil.gagal.push({ nama: `${item.namaLama} → ${item.namaBaru}`, alasan: error.message })
+      selesai += 1
+      onProgress(selesai, total)
+      continue
+    }
+    if (item.baru !== item.sekarang) {
+      try {
+        await catatMutasi({ barangId: item.id, tanggal, mode: 'adjust', qty: item.baru, expectedStock: item.sekarang })
+        hasil.disesuaikan += 1
+      } catch (error) {
+        hasil.gagal.push({ nama: item.namaBaru, alasan: `Nama sudah diganti, tetapi stok gagal disesuaikan: ${error.message}` })
+      }
     }
     selesai += 1
     onProgress(selesai, total)
