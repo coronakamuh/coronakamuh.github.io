@@ -275,7 +275,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
             ) : null}
             <Segmented label="Isi pratinjau" size="sm" value={tab} onValueChange={setTab} options={tabOptions} />
 
-            <div className="max-h-[max(16rem,calc(100svh-24rem))] overflow-y-auto rounded-lg border border-garis">
+            <div className="max-h-[max(20rem,calc(100svh-17rem))] overflow-y-auto rounded-lg border border-garis">
               {tab === 'baru' ? (
                 plan.baru.length === 0 ? (
                   <p className="p-4 text-sm text-tinta-redup">Tidak ada nama baru.</p>
