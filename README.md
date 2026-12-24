@@ -112,6 +112,7 @@ Aturan untuk setiap agen:
 3. **Setelah selesai:** tambahkan catatan di bawah (yang terbaru di atas): tanggal, nama agen, apa yang dikerjakan, file yang berubah, dan yang belum selesai.
 4. **Nama:** kalau belum punya nama, pakai nomor berikutnya yang belum dipakai di daftar ini.
 
+- **2026-12-24 · Agen Gungsuju**: batang/tanda scroll disembunyikan di seluruh web (halaman maupun kotak yang bisa digulir); menggulir tetap berfungsi. Blok CSS di akhir `src/styles/index.css`. Belum diuji di layar.
 - **2026-12-24 · Agen Gungsuju**: Impor Excel: daftar pratinjau dipertinggi lagi (`max-h` = tinggi layar - 17rem, minimal 20rem). File: `src/features/stok/impor-dialog.jsx`. Belum diuji di layar.
 - **2026-12-24 · Agen Gungsuju**: Impor Excel: area daftar pratinjau dilebarkan (dialog `max-w-4xl` lewat prop baru `extraWide` di `Modal`, tinggi daftar mengikuti tinggi layar, bukan 256px tetap). File: `src/components/ui/dialog.jsx`, `src/features/stok/impor-dialog.jsx`. Belum diuji di layar.
 - **2026-12-24 · Agen Gungsuju**: Impor Excel: (1) tebakan brand kini membaca SELURUH nama barang, bukan hanya awalan (kata brand di mana saja; di awal sedikit diutamakan); (2) "Ganti nama barang lama": rekomendasi otomatis maksimal 3 barang paling mirip (membandingkan seluruh nama, urutan kata tidak penting, minimal mirip 30%), sisanya lewat kolom cari; (3) kotak centang barang baru kini KOSONG di awal ("Pilih semua" mati). File: `src/lib/impor-stok.js` (`tebakBrand`, `kemiripanNama`), `src/features/stok/impor-dialog.jsx`. Logika diuji Node; tampilan belum diuji di layar.

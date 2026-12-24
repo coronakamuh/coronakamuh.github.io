@@ -1170,3 +1170,7 @@
 /* Baris tab brand bisa digeser, tanpa batang gulir yang menimpa sambungan tab dan kartu. */
 .brand-tabs { scrollbar-width: none; }
 .brand-tabs::-webkit-scrollbar { display: none; }
+
+/* Semua halaman: sembunyikan batang scroll (tetap bisa digulir) */
+html, html * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+html::-webkit-scrollbar, html *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
