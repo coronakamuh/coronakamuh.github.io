@@ -291,6 +291,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
                                 stok awal {formatAngka(item.stok)} · baris {item.baris}
                               </p>
                               {item.mirip ? <p className="mt-0.5 text-xs font-semibold text-bahaya">Mirip barang yang sudah ada: {item.mirip}</p> : null}
+                              {item.tebakan && brandOf[item.baris] === item.brandId ? <p className="mt-0.5 text-xs text-tinta-redup">Brand disarankan dari awalan nama. Ganti kalau salah.</p> : null}
                               {item.brandAsal ? (
                                 <p className="mt-0.5 text-xs text-tinta-redup">
                                   Brand di file: "{item.brandAsal}" tidak dikenali{item.saran ? `, mungkin ${item.saran}` : ''}.

@@ -74,9 +74,39 @@ export function paling(namaNorm, daftar, ambang = 0.78) {
 }
 
 /**
+ * Tebak brand dari awalan nama barang ("Excelent pintu kayu" -> brand "Excellent"). Hanya brand aktif.
+ * Awalan harus sama persis dengan nama brand (per kata), atau mirip (salah ketik satu dua huruf) untuk nama brand >= 5 huruf.
+ * Bila beberapa brand cocok, yang paling mirip menang; seri: nama brand terpanjang. Mengembalikan brand atau null.
+ */
+export function tebakBrand(nama, brands) {
+  const kata = norm(nama).split(' ').filter(Boolean)
+  let terbaik = null
+  let skor = 0
+  for (const brand of brands) {
+    if (!brand.active) continue
+    const kunci = norm(brand.name)
+    const jumlahKata = kunci.split(' ').length
+    if (!kunci || kata.length <= jumlahKata - 1) continue
+    const awalan = kata.slice(0, jumlahKata).join(' ')
+    let nilai = 0
+    if (awalan === kunci) nilai = 1
+    else if (kunci.length >= 5) {
+      const mirip = kemiripan(awalan, kunci)
+      if (mirip >= 0.85) nilai = mirip
+    }
+    if (nilai > skor || (nilai === skor && nilai > 0 && terbaik && kunci.length > norm(terbaik.name).length)) {
+      skor = nilai
+      terbaik = brand
+    }
+  }
+  return terbaik
+}
+
+/**
  * baris: hasil bacaXlsx (baris 1 = judul). barang: [{ id, name, brand, stock }] di aplikasi. brands: [{ id, name, active }].
  * Hasil: { baru, ubah, sama, lewati, totalBaris, cocokIds }  (cocokIds = id barang lama yang namanya ada di file, tidak boleh jadi target ganti nama).
- *  baru:  [{ baris, nama, brandId, brandAsal, saran, stok, mirip, miripId }]
+ *  baru:  [{ baris, nama, brandId, tebakan, brandAsal, saran, stok, mirip, miripId }]
+ *         tebakan = true bila brandId ditebak dari awalan nama (bukan dari kolom Brand di file).
  *         brandId = brand dari kolom Brand di file bila cocok dan aktif, selain itu null (dipilih di pratinjau; brand wajib).
  *         brandAsal = teks brand di file yang tidak dikenali (untuk petunjuk), saran = nama brand yang mirip.
  *  ubah:  [{ baris, id, nama, brand, sekarang, baru, selisih }]
@@ -143,14 +173,17 @@ export function susunRencana({ baris, barang, brands }) {
 
     // Barang baru: brand dari file dipakai sebagai pilihan awal bila cocok dan aktif; kalau tidak, dipilih di pratinjau.
     const brand = brandTeks ? brandPerNama.get(norm(brandTeks)) : null
-    const dipakai = brand && brand.active ? brand : null
-    const saran = brandTeks && !dipakai ? paling(norm(brandTeks), daftarBrand, 0.6) : null
+    const dariFile = brand && brand.active ? brand : null
+    const tebakan = dariFile ? null : tebakBrand(nama, brands)
+    const dipakai = dariFile ?? tebakan
+    const saran = brandTeks && !dariFile ? paling(norm(brandTeks), daftarBrand, 0.6) : null
     const mirip = paling(kunci, daftarBarang)
     hasil.baru.push({
       baris: nomor,
       nama,
       brandId: dipakai ? dipakai.id : null,
-      brandAsal: brandTeks && !dipakai ? brandTeks : '',
+      tebakan: Boolean(tebakan),
+      brandAsal: brandTeks && !dariFile ? brandTeks : '',
       saran: saran ? saran.nama : '',
       stok,
       mirip: mirip ? mirip.nama : '',
