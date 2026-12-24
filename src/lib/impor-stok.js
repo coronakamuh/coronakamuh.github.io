@@ -76,7 +76,9 @@ export function paling(namaNorm, daftar, ambang = 0.78) {
 /**
  * baris: hasil bacaXlsx (baris 1 = judul). barang: [{ id, name, brand, stock }] di aplikasi. brands: [{ id, name, active }].
  * Hasil: { baru, ubah, sama, lewati, totalBaris }.
- *  baru:  [{ baris, nama, brand, brandId, stok, mirip }]   (dibuat hanya bila dicentang di pratinjau)
+ *  baru:  [{ baris, nama, brandId, brandAsal, saran, stok, mirip }]
+ *         brandId = brand dari kolom Brand di file bila cocok dan aktif, selain itu null (dipilih di pratinjau; brand wajib).
+ *         brandAsal = teks brand di file yang tidak dikenali (untuk petunjuk), saran = nama brand yang mirip.
  *  ubah:  [{ baris, id, nama, brand, sekarang, baru, selisih }]
  *  lewati: [{ baris, nama, alasan }]
  */
@@ -138,23 +140,20 @@ export function susunRencana({ baris, barang, brands }) {
       continue
     }
 
-    // Barang baru: brand wajib ada dan aktif.
-    if (!brandTeks) {
-      lewati('Barang baru, tetapi brand kosong.')
-      continue
-    }
-    const brand = brandPerNama.get(norm(brandTeks))
-    if (!brand) {
-      const saran = paling(norm(brandTeks), daftarBrand, 0.6)
-      lewati(`Brand "${brandTeks}" tidak ada di aplikasi${saran ? `. Mungkin maksudnya "${saran.nama}"?` : '.'}`)
-      continue
-    }
-    if (!brand.active) {
-      lewati(`Brand "${brand.name}" nonaktif.`)
-      continue
-    }
+    // Barang baru: brand dari file dipakai sebagai pilihan awal bila cocok dan aktif; kalau tidak, dipilih di pratinjau.
+    const brand = brandTeks ? brandPerNama.get(norm(brandTeks)) : null
+    const dipakai = brand && brand.active ? brand : null
+    const saran = brandTeks && !dipakai ? paling(norm(brandTeks), daftarBrand, 0.6) : null
     const mirip = paling(kunci, daftarBarang)
-    hasil.baru.push({ baris: nomor, nama, brand: brand.name, brandId: brand.id, stok, mirip: mirip ? mirip.nama : '' })
+    hasil.baru.push({
+      baris: nomor,
+      nama,
+      brandId: dipakai ? dipakai.id : null,
+      brandAsal: brandTeks && !dipakai ? brandTeks : '',
+      saran: saran ? saran.nama : '',
+      stok,
+      mirip: mirip ? mirip.nama : '',
+    })
   }
   hasil.lewati.sort((a, b) => a.baris - b.baris)
   return hasil

@@ -40,6 +40,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
   const [fileName, setFileName] = useState('')
   const [tab, setTab] = useState('baru')
   const [chosen, setChosen] = useState(() => new Set()) // baris Excel barang baru yang dicentang
+  const [brandOf, setBrandOf] = useState({}) // { [baris]: brandId } pilihan brand barang baru
   const [progress, setProgress] = useState([0, 0])
   const [result, setResult] = useState(null)
   const input = useRef(null)
@@ -51,6 +52,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
     setPlan(null)
     setFileName('')
     setChosen(new Set())
+    setBrandOf({})
     setResult(null)
     setTab('baru')
   }
@@ -86,7 +88,8 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
       if (rencana.totalBaris === 0) throw new Error('Tidak ada baris data di bawah judul kolom.')
       setPlan(rencana)
       setFileName(file.name)
-      setChosen(new Set())
+      setChosen(new Set(rencana.baru.map((item) => item.baris))) // terisi di awal
+      setBrandOf(Object.fromEntries(rencana.baru.filter((item) => item.brandId).map((item) => [item.baris, item.brandId])))
       setTab(rencana.baru.length ? 'baru' : rencana.ubah.length ? 'ubah' : 'lewati')
       setStep('pratinjau')
     } catch (failure) {
@@ -96,9 +99,15 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
     }
   }
 
-  const baruDipilih = useMemo(() => (plan ? plan.baru.filter((item) => chosen.has(item.baris)) : []), [plan, chosen])
+  const brandAktif = useMemo(() => brands.filter((brand) => brand.active), [brands])
+  const baruDipilih = useMemo(
+    () => (plan ? plan.baru.filter((item) => chosen.has(item.baris)).map((item) => ({ ...item, brandId: brandOf[item.baris] ?? null })) : []),
+    [plan, chosen, brandOf],
+  )
+  const tanpaBrand = baruDipilih.filter((item) => !item.brandId).length
   const jumlahUbah = plan?.ubah.length ?? 0
   const tidakAda = baruDipilih.length + jumlahUbah === 0
+  const belumLengkap = tanpaBrand > 0
   const banyakBermasalah = plan ? plan.lewati.length * 2 > plan.totalBaris : false
 
   const toggleBaru = (baris) =>
@@ -108,9 +117,14 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
       else next.add(baris)
       return next
     })
+  const pasangBrand = (brandId) => {
+    if (!brandId) return
+    setBrandOf((current) => ({ ...current, ...Object.fromEntries([...chosen].map((baris) => [baris, Number(brandId)])) }))
+  }
   const toggleSemua = () => setChosen(chosen.size === plan.baru.length ? new Set() : new Set(plan.baru.map((item) => item.baris)))
 
   async function handleSimpan() {
+    if (belumLengkap) return
     setStep('simpan')
     setProgress([0, baruDipilih.length + jumlahUbah])
     const hasil = await jalankanImpor({ baru: baruDipilih, ubah: plan.ubah, tanggal: today }, (selesai, total) => setProgress([selesai, total]))
@@ -138,8 +152,8 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
             <div className="rounded-lg bg-kertas px-3 py-2.5 text-xs leading-relaxed text-tinta-redup">
               <p className="mb-1 font-semibold text-tinta">Format file (.xlsx, sheet pertama, judul di baris 1)</p>
               <p>
-                Kolom <b>Nama Barang</b>, <b>Brand</b>, dan <b>Stok</b>. Barang yang sudah ada: stoknya disesuaikan menjadi angka di file (dicatat sebagai adjust). Nama yang belum ada: dibuat sebagai barang baru
-                dengan stok awal sesuai file, setelah kamu mencentangnya di pratinjau. Brand harus sudah ada di aplikasi.
+                Kolom <b>Nama Barang</b> dan <b>Stok</b> (kolom Brand boleh ada, boleh tidak). Barang yang sudah ada: stoknya disesuaikan menjadi angka di file (dicatat sebagai adjust). Nama yang belum ada: dibuat sebagai
+                barang baru dengan stok awal sesuai file. Di pratinjau kamu memilih brand-nya (wajib) dan boleh membatalkan centang nama yang salah.
               </p>
             </div>
             <input ref={input} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={handleFile} tabIndex={-1} aria-hidden="true" />
@@ -188,36 +202,80 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
                   <p className="p-4 text-sm text-tinta-redup">Tidak ada nama baru.</p>
                 ) : (
                   <>
-                    <label className="sticky top-0 flex cursor-pointer items-center gap-3 border-b border-garis bg-lembar px-3 py-2.5 text-sm font-semibold">
-                      <input
-                        type="checkbox"
-                        className="size-4 shrink-0 accent-tombol"
-                        checked={chosen.size === plan.baru.length}
-                        ref={(element) => {
-                          if (element) element.indeterminate = chosen.size > 0 && chosen.size < plan.baru.length
-                        }}
-                        onChange={toggleSemua}
-                      />
-                      <span className="flex-1">Pilih semua</span>
-                      <span className="text-xs font-normal text-tinta-redup tabular-nums">
-                        {chosen.size} dari {plan.baru.length} akan dibuat
-                      </span>
-                    </label>
+                    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-garis bg-lembar px-3 py-2.5 text-sm">
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 font-semibold">
+                        <input
+                          type="checkbox"
+                          className="size-4 shrink-0 accent-tombol"
+                          checked={chosen.size === plan.baru.length}
+                          ref={(element) => {
+                            if (element) element.indeterminate = chosen.size > 0 && chosen.size < plan.baru.length
+                          }}
+                          onChange={toggleSemua}
+                        />
+                        <span>Pilih semua</span>
+                        <span className="text-xs font-normal text-tinta-redup tabular-nums">
+                          {chosen.size} dari {plan.baru.length} akan dibuat
+                        </span>
+                      </label>
+                      <select
+                        aria-label="Pasang brand ke semua yang dicentang"
+                        className="ctl h-9 max-w-full rounded-lg border border-garis bg-lembar px-2 text-xs"
+                        value=""
+                        onChange={(event) => pasangBrand(event.target.value)}
+                        disabled={chosen.size === 0}
+                      >
+                        <option value="">Pasang brand ke semua yang dicentang…</option>
+                        {brandAktif.map((brand) => (
+                          <option key={brand.id} value={brand.id}>
+                            {brand.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                     <ul className="divide-y divide-garis-halus">
-                      {plan.baru.map((item) => (
-                        <li key={item.baris}>
-                          <label className="flex cursor-pointer items-start gap-3 px-3 py-2 text-sm hover:bg-garis-halus/60">
-                            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-tombol" checked={chosen.has(item.baris)} onChange={() => toggleBaru(item.baris)} />
-                            <span className="min-w-0 flex-1">
-                              <span className="block font-medium break-words">{item.nama}</span>
-                              <span className="block text-xs text-tinta-redup">
-                                {item.brand} · stok awal {formatAngka(item.stok)} · baris {item.baris}
-                              </span>
-                              {item.mirip ? <span className="mt-0.5 block text-xs font-semibold text-bahaya">Mirip barang yang sudah ada: {item.mirip}</span> : null}
-                            </span>
-                          </label>
-                        </li>
-                      ))}
+                      {plan.baru.map((item) => {
+                        const on = chosen.has(item.baris)
+                        const kosong = on && !brandOf[item.baris]
+                        return (
+                          <li key={item.baris} className="flex items-start gap-3 px-3 py-2 text-sm">
+                            <input
+                              type="checkbox"
+                              aria-label={`Buat barang ${item.nama}`}
+                              className="mt-2.5 size-4 shrink-0 accent-tombol"
+                              checked={on}
+                              onChange={() => toggleBaru(item.baris)}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium break-words">{item.nama}</p>
+                              <p className="text-xs text-tinta-redup">
+                                stok awal {formatAngka(item.stok)} · baris {item.baris}
+                              </p>
+                              {item.mirip ? <p className="mt-0.5 text-xs font-semibold text-bahaya">Mirip barang yang sudah ada: {item.mirip}</p> : null}
+                              {item.brandAsal ? (
+                                <p className="mt-0.5 text-xs text-tinta-redup">
+                                  Brand di file: "{item.brandAsal}" tidak dikenali{item.saran ? `, mungkin ${item.saran}` : ''}.
+                                </p>
+                              ) : null}
+                              <select
+                                aria-label={`Brand untuk ${item.nama}`}
+                                aria-invalid={kosong || undefined}
+                                className={cn('ctl mt-1.5 h-9 w-full rounded-lg border bg-lembar px-2 text-sm', kosong ? 'border-bahaya' : 'border-garis')}
+                                value={brandOf[item.baris] ?? ''}
+                                onChange={(event) => setBrandOf((current) => ({ ...current, [item.baris]: event.target.value ? Number(event.target.value) : undefined }))}
+                                disabled={!on}
+                              >
+                                <option value="">Pilih brand…</option>
+                                {brandAktif.map((brand) => (
+                                  <option key={brand.id} value={brand.id}>
+                                    {brand.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </li>
+                        )
+                      })}
                     </ul>
                   </>
                 )
@@ -268,13 +326,15 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
             <p className="rounded-lg bg-kertas px-2.5 py-2 text-xs leading-snug text-tinta-redup" aria-live="polite">
               {tidakAda
                 ? 'Belum ada yang akan disimpan. Centang barang baru di tab "Baru", atau perbaiki file lalu pilih ulang.'
-                : `Akan dibuat ${baruDipilih.length} barang baru dan ${jumlahUbah} stok disesuaikan, dicatat tanggal ${formatDisplay(today)}. Barang yang tidak ada di file tidak diubah.`}
+                : belumLengkap
+                  ? `${tanpaBrand} barang baru belum dipilih brand-nya (tab "Baru"). Pilih brand atau hilangkan centangnya.`
+                  : `Akan dibuat ${baruDipilih.length} barang baru dan ${jumlahUbah} stok disesuaikan, dicatat tanggal ${formatDisplay(today)}. Barang yang tidak ada di file tidak diubah.`}
             </p>
             <div className="flex gap-2">
               <Button type="button" variant="outline" className="flex-1" onClick={reset}>
                 Kembali
               </Button>
-              <Button type="button" className="flex-1" onClick={handleSimpan} disabled={tidakAda}>
+              <Button type="button" className="flex-1" onClick={handleSimpan} disabled={tidakAda || belumLengkap}>
                 <Save />
                 Simpan perubahan
               </Button>
