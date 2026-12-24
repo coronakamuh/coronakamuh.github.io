@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, Package, Plus, Search, TriangleAlert, Boxes, ShoppingCart, Pencil, ArrowLeftRight, X } from 'lucide-react'
+import { Download, FileUp, Package, Plus, Search, TriangleAlert, Boxes, ShoppingCart, Pencil, ArrowLeftRight, X } from 'lucide-react'
 import { PageTitle } from '@/components/layout/page-title'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader } from '@/components/ui/card'
@@ -17,6 +17,7 @@ import { BarangDialog } from '@/features/stok/barang-dialog'
 import { Modal } from '@/components/ui/dialog'
 import { DetailBarangDialog } from '@/features/stok/detail-barang-dialog'
 import { ExportRekapDialog } from '@/features/stok/export-rekap-dialog'
+import { ImporDialog } from '@/features/stok/impor-dialog'
 import { MutasiDialog } from '@/features/stok/mutasi-dialog'
 import { formatAngka } from '@/lib/format'
 import { usePencarianAwal } from '@/lib/pencarian-awal'
@@ -101,6 +102,7 @@ export function StokPage() {
   ]
 
   const [exportOpen, setExportOpen] = useState(false)
+  const [imporOpen, setImporOpen] = useState(false)
   const { run: runRecap, pending: recapPending } = useMutation(async (format, range, plan) => {
     try {
       const { loadRecap, exportRecapPdf, exportRecapExcel } = await importSegar(() => import('@/features/stok/export-rekap'))
@@ -152,10 +154,16 @@ export function StokPage() {
           title="Daftar Produk"
           description={data ? `${formatAngka(filtered.length)} dari ${formatAngka(items.length)} barang.` : 'Cari barang dan kelola stok.'}
           action={
-            <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} disabled={recapPending} title="Ekspor rekap stok (PDF atau Excel)">
-              <Download />
-              Ekspor
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setImporOpen(true)} disabled={!data} title="Impor stok dari Excel">
+                <FileUp />
+                Impor
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} disabled={recapPending} title="Ekspor rekap stok (PDF atau Excel)">
+                <Download />
+                Ekspor
+              </Button>
+            </div>
           }
         />
         <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-2 px-4 pb-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:px-5">
@@ -251,6 +259,7 @@ export function StokPage() {
         onMutasi={(item) => setDialog({ kind: 'mutasi', item })}
         onUbah={(item) => setDialog({ kind: 'ubah', item })}
       />
+      <ImporDialog open={imporOpen} onOpenChange={setImporOpen} items={items} brands={data?.brands ?? []} onDone={reload} />
       <ExportRekapDialog open={exportOpen} onOpenChange={setExportOpen} pending={recapPending} onExport={runRecap} brandNames={data?.brandNames ?? []} />
       <MutasiDialog item={dialog?.kind === 'mutasi' ? dialog.item : null} onOpenChange={(open) => !open && setDialog(null)} onDone={reload} />
     </div>
