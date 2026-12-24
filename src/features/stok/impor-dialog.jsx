@@ -34,7 +34,7 @@ async function unduhContoh() {
  * items: [{ id, name, brand, stock }]; brands: [{ id, name, active }]; onDone dipanggil setelah ada yang tersimpan.
  */
 export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
-  const [step, setStep] = useState('pilih') // pilih | pratinjau | simpan | hasil
+  const [step, setStep] = useState('pilih') // pilih | pratinjau | simpan
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [plan, setPlan] = useState(null)
@@ -167,8 +167,20 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
     setStep('simpan')
     setProgress([0, baruDipilih.length + gantiDipilih.length + jumlahUbah])
     const hasil = await jalankanImpor({ baru: baruDipilih, ubah: plan.ubah, ganti: gantiDipilih, tanggal: today }, (selesai, total) => setProgress([selesai, total]))
+    // Dialog tidak ditutup: pratinjau tetap tampil, yang sudah tersimpan dikeluarkan dari daftar, sisanya (gagal, tidak dicentang) tetap ada.
+    const selesaiBaris = new Set(hasil.selesai.baris)
+    const selesaiUbah = new Set(hasil.selesai.ubah)
+    setPlan((current) => ({
+      ...current,
+      baru: current.baru.filter((item) => !selesaiBaris.has(item.baris)),
+      ubah: current.ubah.filter((item) => !selesaiUbah.has(item.id)),
+      sama: current.sama + selesaiUbah.size,
+      cocokIds: [...current.cocokIds, ...selesaiUbah],
+    }))
+    setChosen((current) => new Set([...current].filter((baris) => !selesaiBaris.has(baris))))
     setResult(hasil)
-    setStep('hasil')
+    setTab('baru')
+    setStep('pratinjau')
     if (hasil.dibuat + hasil.diganti + hasil.disesuaikan > 0) onDone?.()
   }
 
@@ -181,7 +193,13 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
     : []
 
   const description =
-    step === 'pilih' ? 'Perbarui stok dan tambah barang dari file Excel.' : step === 'pratinjau' ? `Pratinjau dari ${fileName}. Belum ada yang tersimpan.` : step === 'simpan' ? 'Menyimpan, jangan tutup jendela ini.' : 'Selesai.'
+    step === 'pilih'
+      ? 'Perbarui stok dan tambah barang dari file Excel.'
+      : step === 'pratinjau'
+        ? result
+          ? `Dari ${fileName}. Yang sudah tersimpan dikeluarkan dari daftar.`
+          : `Pratinjau dari ${fileName}. Belum ada yang tersimpan.`
+        : 'Menyimpan, jangan tutup jendela ini.'
 
   return (
     <Modal open={open} onOpenChange={handleOpenChange} title="Impor Excel" description={description} wide dirty={step === 'pratinjau' || step === 'simpan'}>
@@ -215,6 +233,23 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
 
         {step === 'pratinjau' && plan ? (
           <>
+            {result ? (
+              <div role="status" className="rounded-lg border border-pena/40 bg-pena/8 px-3 py-2 text-sm">
+                <p>
+                  Tersimpan: <b>{formatAngka(result.dibuat)}</b> barang baru, <b>{formatAngka(result.diganti)}</b> diganti nama, <b>{formatAngka(result.disesuaikan)}</b> stok disesuaikan.
+                  {result.gagal.length ? <b className="text-bahaya"> {formatAngka(result.gagal.length)} gagal.</b> : ''}
+                </p>
+                {result.gagal.length ? (
+                  <ul className="mt-1.5 max-h-32 space-y-1 overflow-y-auto text-xs">
+                    {result.gagal.map((item, i) => (
+                      <li key={`${item.nama}-${i}`}>
+                        <span className="font-semibold break-words">{item.nama}</span>: <span className="text-bahaya">{item.alasan}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
             <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
               {[
                 ['Barang baru', plan.baru.length],
@@ -430,13 +465,18 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
             </p>
             <div className="flex gap-2">
               <Button type="button" variant="outline" className="flex-1" onClick={reset}>
-                Kembali
+                {result ? 'Impor file lain' : 'Kembali'}
               </Button>
               <Button type="button" className="flex-1" onClick={handleSimpan} disabled={tidakAda || belumLengkap}>
                 <Save />
                 Simpan perubahan
               </Button>
             </div>
+            {result ? (
+              <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>
+                Tutup
+              </Button>
+            ) : null}
           </>
         ) : null}
 
@@ -451,27 +491,6 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
           </div>
         ) : null}
 
-        {step === 'hasil' && result ? (
-          <>
-            <p className="text-sm">
-              <b>{formatAngka(result.dibuat)}</b> barang baru dibuat, <b>{formatAngka(result.diganti)}</b> barang diganti nama, dan <b>{formatAngka(result.disesuaikan)}</b> stok disesuaikan.
-              {result.gagal.length ? ` ${formatAngka(result.gagal.length)} gagal.` : ''}
-            </p>
-            {result.gagal.length ? (
-              <ul className="max-h-48 divide-y divide-garis-halus overflow-y-auto rounded-lg border border-garis">
-                {result.gagal.map((item, i) => (
-                  <li key={`${item.nama}-${i}`} className="px-3 py-2 text-sm">
-                    <span className="block font-medium break-words">{item.nama}</span>
-                    <span className="block text-xs text-bahaya">{item.alasan}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <Button type="button" onClick={() => handleOpenChange(false)}>
-              Selesai
-            </Button>
-          </>
-        ) : null}
       </div>
     </Modal>
   )
