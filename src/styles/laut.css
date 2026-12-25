@@ -1,0 +1,31 @@
+/* Tema Laut (terang bersih, minimalis): latar putih kebiruan, kartu putih bergaris tipis, bayangan nyaris tak terlihat.
+   Dimuat setelah index.css. Warna aksen Navy menjadi biru laut; aksen lain (zamrud, indigo, dll.) memakai blok aksen di index.css. */
+:root[data-theme="laut"] {
+  color-scheme: light;
+  --color-latar: #f1f7fa;
+  --color-lembar: #ffffff;
+  --color-kertas: #f6fafc;
+  --color-tinta: #0c2b3b;
+  --color-tinta-redup: #5a7585;
+  --color-garis: #d5e5ed;
+  --color-garis-halus: #eaf2f6;
+  --color-sukses: #0f7f68;
+  --color-peringatan: #b4730f;
+  --color-bahaya: #b42318;
+  --color-bahaya-solid: #b42318;
+  --color-info: #0a6c96;
+  --shadow-kartu: 0 1px 0 rgb(12 43 59 / 0.04);
+  --shadow-pop: 0 12px 32px -10px rgb(12 43 59 / 0.22), 0 2px 6px rgb(12 43 59 / 0.06);
+  --radius-kartu: 0.75rem;
+}
+:root[data-theme="laut"][data-accent="navy"] {
+  --color-pena: #0a6c96;
+  --color-pena-tua: #07557a;
+  --color-tombol: #0a6c96;
+  --color-tombol-tua: #07557a;
+}
+:root[data-theme="laut"] body {
+  background-image: linear-gradient(180deg, #e3f0f6 0, #f1f7fa 16rem);
+  background-repeat: no-repeat;
+}
+:root[data-theme="laut"] ::selection { background: #cfe8f3; color: #07557a; }

@@ -9,6 +9,7 @@ const themeOptions = [
   { value: 'glass', label: 'Glass' },
   { value: 'neumorph', label: 'Neumorph' },
   { value: 'skeu', label: 'Skeu' },
+  { value: 'laut', label: 'Laut' },
 ]
 const sizeOptions = [
   { value: 'kecil', label: '15' },
