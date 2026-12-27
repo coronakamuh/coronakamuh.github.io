@@ -199,7 +199,7 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
 
   const description =
     step === 'pilih'
-      ? 'Perbarui stok dan tambah barang dari file Excel.'
+      ? 'Perbarui stok dari file .xlsx'
       : step === 'pratinjau'
         ? result
           ? `Dari ${fileName}. Yang sudah tersimpan dikeluarkan dari daftar.`
@@ -211,20 +211,20 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
       <div className="mt-3 flex flex-col gap-3">
         {step === 'pilih' ? (
           <>
-            <div className="rounded-lg bg-kertas px-3 py-2.5 text-xs leading-relaxed text-tinta-redup">
-              <p className="mb-1 font-semibold text-tinta">Format file (.xlsx, sheet pertama, judul di baris 1)</p>
-              <p>
-                Kolom <b>Nama Barang</b> dan <b>Stok</b> (kolom Brand boleh ada, boleh tidak). Barang yang sudah ada: stoknya disesuaikan menjadi angka di file (dicatat sebagai adjust). Nama yang belum ada: dibuat sebagai
-                barang baru dengan stok awal sesuai file. Di pratinjau kamu memilih brand-nya (wajib), atau menandainya sebagai ganti nama barang lama (stok dan riwayat ikut barang itu), dan boleh membatalkan centang nama yang salah.
-              </p>
-            </div>
+            <ul className="list-disc space-y-1.5 rounded-lg bg-kertas py-3 pr-3 pl-7 text-sm text-tinta-redup">
+              <li>Baris 1 = judul</li>
+              <li>
+                Kolom: <b className="text-tinta">Nama Barang</b> dan <b className="text-tinta">Stok</b> (Brand opsional)
+              </li>
+              <li>Dicek dulu di pratinjau sebelum disimpan</li>
+            </ul>
             <input ref={input} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={handleFile} tabIndex={-1} aria-hidden="true" />
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button type="button" className="flex-1" onClick={() => input.current?.click()} disabled={reading}>
+              <Button type="button" className="h-12 sm:flex-1" onClick={() => input.current?.click()} disabled={reading}>
                 <Upload />
                 {reading ? 'Membaca file…' : 'Pilih file Excel'}
               </Button>
-              <Button type="button" variant="outline" className="flex-1" onClick={unduhContoh} disabled={reading}>
+              <Button type="button" variant="outline" className="h-11 sm:h-12 sm:flex-1" onClick={unduhContoh} disabled={reading}>
                 <FileSpreadsheet />
                 Unduh contoh file
               </Button>

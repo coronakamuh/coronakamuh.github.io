@@ -26,7 +26,7 @@ export function SidebarNav({ route, onSearch }) {
       <div className="relative flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-white/15 px-5">
         <LogoMark className="sb-logo size-7 shrink-0 text-white" />
         <div className="min-w-0">
-          <span className="block truncate text-sm font-semibold tracking-tight">{site.name}</span>
+          <span className="block truncate text-sm font-semibold tracking-tight">{site.name} <span className="text-[10px] font-medium opacity-60">{site.version}</span></span>
           <span className="mt-0.5 block truncate text-[9px] font-medium uppercase tracking-[0.08em] text-white/70">Smart Stock &amp; Sales Management</span>
         </div>
       </div>
