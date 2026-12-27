@@ -1,7 +1,13 @@
 import { cn } from '@/lib/cn'
+import { useLoadFailed } from '@/components/ui/notice'
 
 /** Tampilan saat belum ada data. Selalu jelaskan kenapa kosong dan apa langkah berikutnya. */
 export function EmptyState({ icon: Icon, title, description, action, className }) {
+  if (useLoadFailed()) {
+    title = 'Data belum dimuat'
+    description = 'Lihat pesan galat di halaman ini, lalu coba lagi.'
+    action = null
+  }
   return (
     <div className={cn('flex flex-col items-center px-6 py-10 text-center', className)}>
       {Icon ? (
