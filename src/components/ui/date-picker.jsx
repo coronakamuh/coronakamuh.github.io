@@ -1,24 +1,58 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { controlClass } from '@/components/ui/field'
-import { formatDisplay, formatLong, monthGrid, monthNames, parseISO, toISO, weekdayLabels } from '@/lib/date'
+import { formatDisplay, formatLong, monthGrid, monthNames, parseISO, parseTyped, toISO, todayISO as todayWIB, weekdayLabels } from '@/lib/date'
 import { cn } from '@/lib/cn'
 
 /**
  * Pemilih tanggal buatan sendiri (bukan bawaan peramban).
  * value dan onChange memakai teks "YYYY-MM-DD"; teks kosong berarti belum dipilih.
- * min dan max (opsional) membatasi tanggal yang bisa dipilih.
+ * min dan max (opsional) membatasi tanggal yang bisa dipilih. required: tanggal tidak bisa dikosongkan.
+ * Tanggal bisa diketik atau dipilih dari kalender. Ketikan yang salah mengirim '' dan menandai kolom aria-invalid.
  */
-export function DatePicker({ id, value, onChange, min, max, placeholder = 'Pilih tanggal', disabled, ...rest }) {
+export function DatePicker({ id, value, onChange, min, max, placeholder = 'Pilih tanggal', disabled, required, ...rest }) {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState(() => {
     const base = parseISO(value) ?? new Date()
     return { year: base.getFullYear(), month: base.getMonth() }
   })
 
-  const todayISO = toISO(new Date())
+  const todayISO = todayWIB()
+  const [draft, setDraft] = useState(null) // teks yang sedang diketik; null = tampilkan value
+  const [error, setError] = useState('')
+
+  // Nilai yang datang dari luar (reset formulir, pilih di kalender) menggantikan ketikan.
+  useEffect(() => {
+    if (value) {
+      setDraft(null)
+      setError('')
+    }
+  }, [value])
+
+  function commit() {
+    if (draft === null) return
+    const typed = draft.trim()
+    if (!typed) {
+      setDraft(null)
+      setError('')
+      if (!required && value) onChange('')
+      return
+    }
+    const result = parseTyped(typed, todayISO)
+    let problem = result.error ?? ''
+    if (!problem && max && result.iso > max) problem = `Tanggal setelah ${formatDisplay(max)} tidak bisa dipakai.`
+    if (!problem && min && result.iso < min) problem = `Tanggal sebelum ${formatDisplay(min)} tidak bisa dipakai.`
+    setError(problem)
+    if (problem) {
+      // Kosongkan nilai supaya formulir tidak diam-diam menyimpan tanggal lama.
+      if (value) onChange('')
+      return
+    }
+    setDraft(null)
+    if (result.iso !== value) onChange(result.iso)
+  }
   const isBlocked = (iso) => Boolean((min && iso < min) || (max && iso > max))
 
   function handleOpenChange(next) {
@@ -37,28 +71,57 @@ export function DatePicker({ id, value, onChange, min, max, placeholder = 'Pilih
   }
 
   function pick(iso) {
+    setDraft(null)
+    setError('')
     onChange(iso)
     setOpen(false)
   }
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange}>
-      <PopoverPrimitive.Trigger
-        id={id}
-        type="button"
-        disabled={disabled}
-        className={cn(controlClass, 'flex items-center justify-between gap-2 text-left')}
-        {...rest}
-      >
-        <span className={cn('min-w-0 flex-1 truncate', !value && 'text-tinta-redup')}>
-          {formatDisplay(value) || placeholder}
-        </span>
-        <CalendarDays className="size-4 shrink-0 text-tinta-redup" aria-hidden="true" />
-      </PopoverPrimitive.Trigger>
+      <div className="min-w-0">
+        <PopoverPrimitive.Anchor className="relative">
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            disabled={disabled}
+            placeholder={placeholder}
+            value={draft ?? formatDisplay(value)}
+            onChange={(event) => setDraft(event.target.value)}
+            onFocus={(event) => event.target.select()}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && draft !== null) {
+                event.preventDefault()
+                commit()
+              }
+            }}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error && id ? `${id}-salah` : undefined}
+            className={cn(controlClass, 'pr-8', error && 'border-bahaya')}
+            {...rest}
+          />
+          <PopoverPrimitive.Trigger
+            type="button"
+            disabled={disabled}
+            aria-label="Buka kalender"
+            className="absolute inset-y-0 right-0 flex w-8 items-center justify-center rounded-r-lg text-tinta-redup hover:text-tinta disabled:opacity-50"
+          >
+            <CalendarDays className="size-4" aria-hidden="true" />
+          </PopoverPrimitive.Trigger>
+        </PopoverPrimitive.Anchor>
+        {error ? (
+          <p id={id ? `${id}-salah` : undefined} role="alert" className="mt-1 text-xs text-bahaya">
+            {error}
+          </p>
+        ) : null}
+      </div>
 
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
-          align="start"
+          align="end"
           sideOffset={4}
           collisionPadding={8}
           className="z-[60] w-[17.5rem] rounded-xl border border-garis bg-lembar p-3 shadow-pop"
@@ -115,9 +178,11 @@ export function DatePicker({ id, value, onChange, min, max, placeholder = 'Pilih
             <Button variant="ghost" size="sm" disabled={isBlocked(todayISO)} onClick={() => pick(todayISO)}>
               Hari ini
             </Button>
-            <Button variant="ghost" size="sm" disabled={!value} onClick={() => pick('')}>
-              Hapus
-            </Button>
+            {required ? null : (
+              <Button variant="ghost" size="sm" disabled={!value} onClick={() => pick('')}>
+                Hapus
+              </Button>
+            )}
           </div>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>

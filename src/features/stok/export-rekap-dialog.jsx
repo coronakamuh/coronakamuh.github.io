@@ -51,6 +51,7 @@ export function ExportRekapDialog({ open, onOpenChange, pending, onExport, brand
 
   function handleSubmit(event) {
     event.preventDefault()
+    if (event.currentTarget.querySelector('[aria-invalid="true"]')) return setError('Perbaiki tanggal yang salah dulu.')
     if (Boolean(from) !== Boolean(to)) return setError('Isi kedua tanggal, atau kosongkan keduanya.')
     if (from && to && from > to) return setError('Tanggal awal tidak boleh setelah tanggal akhir.')
     if (days > RECAP_MAX_DAYS) return setError(`Rentang maksimal ${RECAP_MAX_DAYS} hari agar file tetap terbaca.`)

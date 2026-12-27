@@ -53,7 +53,7 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
   }
 
   const tanggalControl = (
-    <DatePicker id={`${idPrefix}-tanggal`} value={value.tanggal} onChange={(tanggal) => onChange({ ...value, tanggal })} max={todayISO()} disabled={disabled} />
+    <DatePicker id={`${idPrefix}-tanggal`} value={value.tanggal} onChange={(tanggal) => onChange({ ...value, tanggal })} max={todayISO()} disabled={disabled} required />
   )
 
   const barangControl = (

@@ -85,3 +85,27 @@ export function dayMonthLabel(text) {
   const date = parseISO(text)
   return date ? `${DAY_NAMES[date.getDay()]}, ${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)}` : text
 }
+
+/**
+ * Baca tanggal yang diketik: "5/3/2026", "05-03-26", "5.3", "05032026", "5 Mar 2026". Tanpa tahun = tahun `today`.
+ * Hasil: { iso } bila benar, atau { error } berisi pesan beserta saran.
+ */
+export function parseTyped(text, today = todayISO()) {
+  const raw = String(text ?? '').trim().toLowerCase()
+  const salah = { error: 'Ketik tanggal seperti 27/12/2026.' }
+  let parts
+  if (/^\d{8}$/.test(raw)) parts = [raw.slice(0, 2), raw.slice(2, 4), raw.slice(4)]
+  else parts = raw.split(/[\s./,-]+/).filter(Boolean)
+  if (parts.length < 2 || parts.length > 3) return salah
+  const [d, m, y = today.slice(0, 4)] = parts
+  if (!/^\d{1,2}$/.test(d) || !/^(\d{2}|\d{4})$/.test(y)) return salah
+  const month = /^\d{1,2}$/.test(m) ? Number(m) : monthNames.findIndex((name) => m.length >= 3 && name.toLowerCase().startsWith(m)) + 1
+  if (month < 1 || month > 12) return salah
+  const day = Number(d)
+  const year = y.length === 2 ? 2000 + Number(y) : Number(y)
+  const last = new Date(year, month, 0).getDate()
+  if (day < 1 || day > last) {
+    return { error: `${day} ${monthNames[month - 1]} ${year} tidak ada. Maksud Anda ${Math.min(Math.max(day, 1), last)} ${monthNames[month - 1]}?` }
+  }
+  return { iso: `${year}-${pad(month)}-${pad(day)}` }
+}

@@ -33,7 +33,7 @@ export function MutasiDialog({ item: fixedItem, items, open, onOpenChange, onDon
   const [qty, setQty] = useState('')
   const [error, setError] = useState('')
   const [override, setOverride] = useState(null) // stok dari database setelah penolakan {key, value}
-  const stock = useAsync(() => (item ? getStockAsOf(item.id, tanggal) : Promise.resolve(null)), [item?.id, tanggal])
+  const stock = useAsync(() => (item && tanggal ? getStockAsOf(item.id, tanggal) : Promise.resolve(null)), [item?.id, tanggal])
   const save = useMutation(catatMutasi)
 
   // Setiap kali dialog dibuka (atau barangnya berganti) formulir mulai bersih: jenis, tanggal, jumlah.
@@ -90,7 +90,7 @@ export function MutasiDialog({ item: fixedItem, items, open, onOpenChange, onDon
         ) : null}
         <Segmented label="Jenis mutasi" value={mode} onValueChange={(next) => { setMode(next); setError('') }} options={modes} />
         <Field label="Tanggal" htmlFor="mutasi-tanggal">
-          <DatePicker id="mutasi-tanggal" value={tanggal} onChange={setTanggal} max={todayISO()} />
+          <DatePicker id="mutasi-tanggal" value={tanggal} onChange={setTanggal} max={todayISO()} required />
         </Field>
         <p className="text-sm text-tinta-redup" aria-live="polite">
           Stok sistem pada tanggal ini: <strong className="text-tinta">{stock.loading && current === null ? 'memuat…' : current === null ? '—' : formatAngka(current)}</strong>
