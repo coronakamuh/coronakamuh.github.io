@@ -15,7 +15,10 @@ export function Modal({ open, onOpenChange, title, description, children, wide =
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={overlayClass} />
-        <DialogPrimitive.Content onInteractOutside={cegahTutup} onEscapeKeyDown={cegahTutup} className={`fixed top-1/2 left-1/2 z-50 max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] ${extraWide ? 'max-w-4xl' : wide ? 'max-w-2xl' : 'max-w-md'} -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-garis bg-lembar p-5 shadow-pop`}>
+        <DialogPrimitive.Content onInteractOutside={cegahTutup} onEscapeKeyDown={(event) => {
+          // Escape pertama hanya menutup daftar saran yang sedang terbuka, bukan jendelanya.
+          if (dirty || document.activeElement?.getAttribute('aria-expanded') === 'true') event.preventDefault()
+        }} className={`fixed top-1/2 left-1/2 z-50 max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] ${extraWide ? 'max-w-4xl' : wide ? 'max-w-2xl' : 'max-w-md'} -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-garis bg-lembar p-5 shadow-pop`}>
           <div className="flex items-start justify-between gap-4">
             <div>
               <DialogPrimitive.Title className="text-lg font-semibold">{title}</DialogPrimitive.Title>

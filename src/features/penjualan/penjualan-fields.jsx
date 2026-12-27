@@ -38,6 +38,14 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
     const needle = barangQuery.trim().toLocaleLowerCase('id')
     return needle ? options.filter((option) => option.label.toLocaleLowerCase('id').includes(needle)).slice(0, 50) : []
   }, [options, barangQuery])
+  // Saran yang sedang disorot (panah atas/bawah, lalu Enter).
+  const [active, setActive] = useState(0)
+  const open = showMatches && matches.length > 0
+  const noMatch = showMatches && !value.barangId && barangQuery.trim() !== '' && matches.length === 0
+  useEffect(() => setActive(0), [barangQuery])
+  useEffect(() => {
+    if (open) document.getElementById(`${idPrefix}-barang-opsi-${active}`)?.scrollIntoView({ block: 'nearest' })
+  }, [open, active])
   useEffect(() => {
     if (selected) setBarangQuery(selected.label)
   }, [value.barangId, items])
@@ -46,10 +54,26 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
 
   function pickItem(next) {
     const item = items.find((entry) => String(entry.id) === next)
-    // Harga awal = harga jual terakhir barang itu; tetap bisa diubah.
+    // Catat baru: harga awal = harga jual terakhir barang itu. Ubah: harga tersimpan tidak ditimpa.
     if (item) setBarangQuery(item.name)
     setShowMatches(false)
-    onChange({ ...value, barangId: next, harga: item?.price != null ? String(item.price) : value.harga })
+    onChange({ ...value, barangId: next, harga: compact && item?.price != null ? String(item.price) : value.harga })
+  }
+
+  const lastPrice = compact ? null : items.find((entry) => String(entry.id) === value.barangId)?.price
+
+  function handleKey(event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!open) return setShowMatches(true)
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      setActive((index) => (index + step + matches.length) % matches.length)
+    } else if (event.key === 'Enter' && open) {
+      event.preventDefault()
+      pickItem(matches[active].value)
+    } else if (event.key === 'Escape') {
+      setShowMatches(false)
+    }
   }
 
   const tanggalControl = (
@@ -61,7 +85,9 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
       <div className="relative">
         <Input id={`${idPrefix}-barang`} type="text" autoComplete="off" placeholder="Ketik nama barang…" value={barangQuery}
           onChange={(event) => { setBarangQuery(event.target.value); setShowMatches(true); if (value.barangId) onChange({ ...value, barangId: '' }) }}
-          disabled={disabled} role="combobox" aria-autocomplete="list" aria-expanded={showMatches && matches.length > 0} aria-controls={`${idPrefix}-barang-list`} className="pr-9" />
+          onKeyDown={handleKey} onBlur={() => setShowMatches(false)}
+          aria-activedescendant={open ? `${idPrefix}-barang-opsi-${active}` : undefined}
+          disabled={disabled} role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={`${idPrefix}-barang-list`} className="pr-9" />
         {barangQuery && !disabled ? (
           <button
             type="button"
@@ -79,11 +105,15 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
           </button>
         ) : null}
       </div>
-      {showMatches && matches.length > 0 ? (
+      {noMatch ? (
+        <p role="status" className="mt-1 text-xs text-tinta-redup">Barang tidak ditemukan.</p>
+      ) : null}
+      {open ? (
         <ul id={`${idPrefix}-barang-list`} role="listbox" className="absolute left-0 z-50 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-garis bg-lembar p-1 shadow-pop">
-          {matches.map((option) => (
-            <li key={option.value} role="option" aria-selected={false}>
-              <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-garis-halus" onClick={() => pickItem(option.value)}>
+          {matches.map((option, index) => (
+            <li key={option.value} id={`${idPrefix}-barang-opsi-${index}`} role="option" aria-selected={index === active}>
+              {/* onMouseDown dicegah agar fokus tetap di kolom dan daftar tidak tertutup sebelum klik. */}
+              <button type="button" tabIndex={-1} className={cn('flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-garis-halus', index === active && 'bg-garis-halus')} onMouseDown={(event) => event.preventDefault()} onClick={() => pickItem(option.value)}>
                 <span className="min-w-0 truncate">{option.label}</span><span className="shrink-0 text-xs text-tinta-redup">{option.hint}</span>
               </button>
             </li>
@@ -136,6 +166,11 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
           <MoneyInput clearable prefix="Rp" id={`${idPrefix}-harga`} placeholder="0" value={value.harga} onChange={(harga) => onChange({ ...value, harga })} disabled={disabled} />
         </Field>
       </div>
+      {lastPrice != null && lastPrice !== h ? (
+        <button type="button" className="self-start text-xs font-semibold text-pena underline" disabled={disabled} onClick={() => onChange({ ...value, harga: String(lastPrice) })}>
+          Pakai harga terakhir {formatRupiah(lastPrice)}
+        </button>
+      ) : null}
       {q !== null && h !== null ? (
         <p className="text-sm" aria-live="polite">
           Total: <strong>{formatRupiah(q * h)}</strong>
