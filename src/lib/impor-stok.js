@@ -32,7 +32,7 @@ export function petakanKolom(barisJudul = []) {
 export function bacaStok(nilai) {
   if (typeof nilai === 'number') return Number.isInteger(nilai) && nilai >= 0 ? nilai : null
   const t = teks(nilai)
-  return /^\d+$/.test(t) ? Number(t) : null
+  return /^\d+([.,]0+)?$/.test(t) ? Number(t.replace(/[.,]0+$/, '')) : null // "3", "3.00", "3,00"
 }
 
 function jarak(a, b) {
@@ -118,6 +118,29 @@ export function kemiripanNama(a, b) {
   return Math.max(kemiripan(a, b), kata)
 }
 
+const hurufKolom = (i) => String.fromCharCode(65 + (i ?? 0))
+
+/** Tebak kolom nama dan stok dari isi data (baris 2 dst) bila judul tidak dikenali. Nama = kolom pertama; stok = kolom lain yang isinya hampir semua angka. Null bila tidak yakin. */
+export function tebakKolom(baris, dikenal = {}) {
+  const data = baris.slice(1).filter((sel) => sel?.some((c) => teks(c) !== ''))
+  if (!data.length) return null
+  const lebar = Math.max(...baris.map((sel) => sel?.length ?? 0))
+  const nama = dikenal.nama ?? 0
+  let stok = dikenal.stok
+  if (stok === undefined) {
+    for (let k = 0; k < lebar; k += 1) {
+      if (k === nama) continue
+      const isi = data.map((sel) => teks(sel[k])).filter(Boolean)
+      if (isi.length && isi.filter((v) => /^-?\d+([.,]\d+)?$/.test(v)).length / isi.length >= 0.7) {
+        stok = k
+        break
+      }
+    }
+  }
+  if (stok === undefined) return null
+  return { nama, stok }
+}
+
 /**
  * baris: hasil bacaXlsx (baris 1 = judul). barang: [{ id, name, brand, stock }] di aplikasi. brands: [{ id, name, active }].
  * Hasil: { baru, ubah, sama, lewati, totalBaris, cocokIds }  (cocokIds = id barang lama yang namanya ada di file, tidak boleh jadi target ganti nama).
@@ -130,8 +153,16 @@ export function kemiripanNama(a, b) {
  */
 export function susunRencana({ baris, barang, brands }) {
   const peta = petakanKolom(baris[0] ?? [])
-  if (peta.hilang.length) return { galat: peta }
-  const { nama: kNama, brand: kBrand, stok: kStok } = peta.indeks
+  let indeksKolom = peta.indeks
+  let catatan = ''
+  if (peta.hilang.length) {
+    // Judul tidak dikenali: baris 1 tetap dilewati sebagai judul, lalu kolom ditebak dari isi baris di bawahnya.
+    const posisi = tebakKolom(baris, peta.indeks)
+    if (!posisi) return { galat: peta }
+    indeksKolom = { ...peta.indeks, ...posisi }
+    catatan = `Judul kolom tidak dikenali ("${peta.ditemukan.join('", "')}"). Baris 1 dilewati; kolom ${hurufKolom(posisi.nama ?? peta.indeks.nama)} dipakai sebagai Nama Barang dan kolom ${hurufKolom(posisi.stok ?? peta.indeks.stok)} sebagai Stok. Periksa pratinjau sebelum menyimpan.`
+  }
+  const { nama: kNama, brand: kBrand, stok: kStok } = indeksKolom
 
   const barangPerNama = new Map()
   for (const item of barang) {
@@ -142,7 +173,7 @@ export function susunRencana({ baris, barang, brands }) {
   const brandPerNama = new Map(brands.map((brand) => [norm(brand.name), brand]))
   const daftarBrand = [...brandPerNama.entries()].map(([kunci, brand]) => ({ kunci, nama: brand.name }))
 
-  const hasil = { baru: [], ubah: [], sama: 0, lewati: [], totalBaris: 0, cocokIds: [] }
+  const hasil = { baru: [], ubah: [], sama: 0, lewati: [], totalBaris: 0, cocokIds: [], catatan }
   const terlihat = new Set()
   for (let i = 1; i < baris.length; i += 1) {
     const sel = baris[i] ?? []

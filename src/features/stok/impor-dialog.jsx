@@ -268,6 +268,11 @@ export function ImporDialog({ open, onOpenChange, items, brands, onDone }) {
                 </div>
               ))}
             </div>
+            {plan.catatan ? (
+              <p role="status" className="rounded-lg border border-garis bg-kertas px-3 py-2 text-xs text-tinta-redup">
+                {plan.catatan}
+              </p>
+            ) : null}
             {banyakBermasalah ? (
               <p role="alert" className="rounded-lg border border-bahaya/40 bg-bahaya/8 px-3 py-2 text-xs font-semibold text-bahaya">
                 Lebih dari separuh baris bermasalah. Pastikan ini file yang benar dan kolomnya tidak bergeser.
