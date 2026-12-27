@@ -47,7 +47,8 @@ function StockInfo({ barang, qty, tanggal }) {
   )
 }
 
-const blank = () => ({ barangId: '', qty: '', harga: '', tanggal: todayISO() })
+// Jumlah terisi 1 (penjualan paling umum); tetap bisa diganti.
+const blank = () => ({ barangId: '', qty: '1', harga: '', tanggal: todayISO() })
 
 export function PenjualanForm({ items, onSaved }) {
   const [value, setValue] = useState(blank)

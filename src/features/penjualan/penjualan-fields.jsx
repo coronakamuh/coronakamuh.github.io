@@ -94,7 +94,7 @@ export function PenjualanFields({ idPrefix, items, value, onChange, disabled, co
   )
 
   const qtyControl = (
-    <Input id={`${idPrefix}-qty`} inputMode="numeric" placeholder="0" value={value.qty} onChange={(event) => onChange({ ...value, qty: event.target.value })} disabled={disabled} />
+    <Input id={`${idPrefix}-qty`} inputMode="numeric" placeholder="0" value={value.qty} onChange={(event) => onChange({ ...value, qty: event.target.value })} onFocus={compact ? (event) => event.target.select() : undefined} disabled={disabled} />
   )
 
   if (compact) {
