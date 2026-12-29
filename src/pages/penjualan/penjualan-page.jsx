@@ -371,8 +371,14 @@ export function PenjualanPage() {
           )}
           empty={{
             icon: Receipt,
-            title: waiting ? 'Memuat data' : 'Belum ada transaksi',
+            title: waiting ? 'Memuat data' : search ? `“${search}” tidak ditemukan` : brand ? 'Tidak ada transaksi brand ini' : 'Belum ada transaksi',
             description: waiting ? '' : emptyDescription,
+            action:
+              !waiting && (search || brand) ? (
+                <Button variant="outline" size="sm" onClick={() => { setQuery(''); setSearch(''); setBrand('') }}>
+                  Hapus filter
+                </Button>
+              ) : null,
           }}
         />
         <Pager page={page} pageSize={DAYS_PER_PAGE} total={sales.data?.total ?? 0} onPageChange={setPage} />
