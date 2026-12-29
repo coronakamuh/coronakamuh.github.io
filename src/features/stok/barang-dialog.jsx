@@ -52,6 +52,7 @@ export function BarangDialog({ open, item, brands, existingNames, onOpenChange, 
     <Modal
       open={open}
       onOpenChange={onOpenChange}
+      dirty={open && (nama !== (item?.name ?? '') || brandId !== (item ? String(item.brandId ?? '') : '') || stokAwal !== '')}
       title={editing ? 'Ubah Barang' : 'Tambah Barang'}
       description={editing ? 'Mengganti brand hanya berlaku untuk penjualan baru.' : 'Stok awal adalah jumlah stok saat barang pertama dicatat.'}
     >
