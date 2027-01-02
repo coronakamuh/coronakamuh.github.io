@@ -1,6 +1,6 @@
 import { formatAngka, formatRupiah } from '@/lib/format'
 
-/** Mode 2: satu transaksi satu baris. Nama barang yang tidak muat dipotong dengan "…". */
+/** Mode 2: satu transaksi satu baris, tanggal 1 paling atas. Nama barang yang tidak muat dipotong dengan "…". */
 export function TabelRingkas({ rows, onEdit }) {
   const angka = 'border border-garis px-1 py-1.5 text-right whitespace-nowrap tabular-nums'
   return (
@@ -22,7 +22,7 @@ export function TabelRingkas({ rows, onEdit }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {[...rows].reverse().map((row) => (
             <tr key={row.id}>
               <td className="border border-garis px-1 py-1.5 whitespace-nowrap tabular-nums">{row.date.slice(8, 10)}/{row.date.slice(5, 7)}</td>
               <td className="border border-garis px-1 py-1.5">
