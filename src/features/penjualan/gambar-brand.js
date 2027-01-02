@@ -1,11 +1,21 @@
 import { formatAngka, formatRupiah } from '@/lib/format'
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-const NAVY = '#1e3a8a'
-const INK = '#1b2a33'
-const MUTED = '#51636d'
-const LINE = '#d9e3e7'
-const BAND = '#eef5f8'
+
+// Warna mengikuti tema dan warna aksen yang sedang dipilih (token CSS di <html>).
+function themeColors() {
+  const css = getComputedStyle(document.documentElement)
+  const token = (name, fallback) => css.getPropertyValue(`--color-${name}`).trim() || fallback
+  return {
+    paper: token('lembar', '#ffffff'),
+    head: token('tombol', '#1e3a8a'),
+    accent: token('pena', '#1e3a8a'),
+    ink: token('tinta', '#1b2a33'),
+    muted: token('tinta-redup', '#51636d'),
+    line: token('garis', '#d9e3e7'),
+    band: token('kertas', '#eef5f8'),
+  }
+}
 
 // Pecah teks jadi beberapa baris agar muat di lebar kolom (kata yang terlalu panjang dipotong per huruf).
 function wrap(ctx, value, maxWidth) {
@@ -53,6 +63,7 @@ export function renderBrandImage(brand, monthLabel) {
   const xHarga = COLS[4] - 10
   const xTotal = right - 10
 
+  const theme = themeColors()
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
 
@@ -76,14 +87,14 @@ export function renderBrandImage(brand, monthLabel) {
   ctx.scale(scale, scale)
   ctx.textBaseline = 'middle'
 
-  const text = (value, x, y, { align = 'left', size = 14, weight = 400, color = INK } = {}) => {
+  const text = (value, x, y, { align = 'left', size = 14, weight = 400, color = theme.ink } = {}) => {
     ctx.font = `${weight} ${size}px ${FONT}`
     ctx.fillStyle = color
     ctx.textAlign = align
     ctx.fillText(value, x, y)
   }
   const line = (x1, y1, x2, y2) => {
-    ctx.strokeStyle = LINE
+    ctx.strokeStyle = theme.line
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.moveTo(x1, y1)
@@ -91,11 +102,11 @@ export function renderBrandImage(brand, monthLabel) {
     ctx.stroke()
   }
 
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = theme.paper
   ctx.fillRect(0, 0, W, H)
 
   // Judul
-  ctx.fillStyle = NAVY
+  ctx.fillStyle = theme.head
   ctx.fillRect(0, 0, W, HEAD)
   text(brand.name, PAD, 34, { size: 24, weight: 700, color: '#ffffff' })
   text(`Penjualan ${monthLabel}`, PAD, 62, { size: 14, color: 'rgba(255,255,255,0.85)' })
@@ -109,16 +120,16 @@ export function renderBrandImage(brand, monthLabel) {
     ['OMZET', formatRupiah(brand.revenue)],
   ].forEach(([label, value], i) => {
     const x = PAD + third * i
-    text(label, x, y + 18, { size: 11, weight: 700, color: MUTED })
+    text(label, x, y + 18, { size: 11, weight: 700, color: theme.muted })
     text(value, x, y + 40, { size: 18, weight: 700 })
   })
   y += SUM
 
   // Kepala kolom
   const tableTop = y
-  ctx.fillStyle = BAND
+  ctx.fillStyle = theme.band
   ctx.fillRect(PAD, y, right - PAD, COLH)
-  const head = { size: 11, weight: 700, color: MUTED }
+  const head = { size: 11, weight: 700, color: theme.muted }
   text('TANGGAL', (COLS[0] + COLS[1]) / 2, y + COLH / 2, { ...head, align: 'center' })
   text('BARANG', COLS[1] + 10, y + COLH / 2, head)
   text('QTY', xQty, y + COLH / 2, { ...head, align: 'right' })
@@ -137,7 +148,7 @@ export function renderBrandImage(brand, monthLabel) {
       text(formatAngka(item.qty), xQty, mid, { align: 'right' })
       text(formatRupiah(item.price), xHarga, mid, { align: 'right' })
       text(formatRupiah(item.total), xTotal, mid, { align: 'right', weight: 600 })
-      if (subtotal) text(formatRupiah(day.total), xTotal, y + itemHeight + SUBH / 2 - 3, { align: 'right', weight: 700, color: NAVY })
+      if (subtotal) text(formatRupiah(day.total), xTotal, y + itemHeight + SUBH / 2 - 3, { align: 'right', weight: 700, color: theme.accent })
       y += rowHeight
       // Garis antarbarang tidak melewati kolom tanggal.
       line(i === items.length - 1 ? PAD : COLS[1], y + 0.5, right, y + 0.5)
@@ -149,15 +160,15 @@ export function renderBrandImage(brand, monthLabel) {
   line(PAD, tableTop + 0.5, right, tableTop + 0.5)
 
   // Total
-  ctx.fillStyle = NAVY
+  ctx.fillStyle = theme.head
   ctx.fillRect(PAD, y + 4, W - PAD * 2, 2)
-  ctx.fillStyle = BAND
+  ctx.fillStyle = theme.band
   ctx.fillRect(0, y + 6, W, FOOT - 6)
   text(`TOTAL ${brand.name}`.toUpperCase(), PAD, y + 6 + (FOOT - 6) / 2, { size: 14, weight: 700 })
   text(formatAngka(brand.units), xQty, y + 6 + (FOOT - 6) / 2, { size: 14, weight: 700, align: 'right' })
   text(formatRupiah(brand.revenue), xTotal, y + 6 + (FOOT - 6) / 2, { size: 16, weight: 700, align: 'right' })
   y += FOOT
-  text('Dhouse Digital', W / 2, y + 14, { size: 11, color: MUTED, align: 'center' })
+  text('Dhouse Digital', W / 2, y + 14, { size: 11, color: theme.muted, align: 'center' })
 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Gambar gagal dibuat'))), 'image/png'))
 }
