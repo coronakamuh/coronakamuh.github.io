@@ -1,0 +1,86 @@
+/* --- Skeu: satu keluarga warna krem ---------------------------------------------------------
+   Semua warna (tombol, tab, grafik, menu, lencana, status) memakai krem dan cokelat turunannya.
+   Pilihan warna aksen tidak berlaku di tema ini. Status dibedakan lewat gelap-terang dan rona cokelat. */
+:root[data-theme="skeu"][data-theme="skeu"] {
+  --color-latar: #d9d0bd;
+  --color-pena: #6b4a2b;
+  --color-pena-tua: #54391f;
+  --color-tombol: #dcc59c;
+  --color-tombol-tua: #a8895a;
+  --color-bahaya: #8c3b22;
+  --color-bahaya-solid: #8c3b22;
+  --color-sukses: #5f5a2c;
+  --color-peringatan: #85591c;
+  --color-info: #6b4a2b;
+  --sk-metal: linear-gradient(180deg, #fdf8ec 0%, #f1e7d0 48%, #e8dbbf 52%, #efe4cb 100%);
+  --sk-krem: linear-gradient(180deg, #f3e4c2 0%, #dcc394 100%);
+  --sidebar-a: #efe3c9;
+  --sidebar-b: #ddcba6;
+}
+:root[data-theme="skeu"] ::selection { background: rgb(168 137 90 / 0.35); }
+
+/* Tombol utama dan pilihan aktif: kain krem berjahit. */
+:root[data-theme="skeu"] :is(.btn-primary, .bg-tombol:not([role="switch"]):not(.h-full)),
+:root[data-theme="skeu"] [role="tab"][data-state="active"]:not(.brand-tab) {
+  background-color: #dcc59c;
+  background-image: var(--sk-krem);
+  border: 1px solid #a8895a;
+  color: #43301a;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+}
+:root[data-theme="skeu"] :is(.btn-primary, button.bg-tombol) { outline: 1px dashed rgb(107 74 43 / 0.55); outline-offset: -4px; }
+:root[data-theme="skeu"] :is(.btn-primary, button.bg-tombol):focus-visible { outline: 2px solid var(--color-pena); outline-offset: 2px; }
+:root[data-theme="skeu"] .btn-danger { background-color: #8c3b22; border-color: #6a2a17; color: #fbf1dc; }
+:root[data-theme="skeu"] [role="tablist"]:not(.brand-tabs) { background: linear-gradient(180deg, #c9b996, #ddd0b2); border-color: #a8895a; }
+:root[data-theme="skeu"] .btn-outline { border-color: #b8a27a; }
+:root[data-theme="skeu"] :is(.btn-outline, .btn-ghost):active:not(:disabled) { background: linear-gradient(180deg, #d5c29b, #e8dbbd); border-color: #a8895a; }
+:root[data-theme="skeu"] input[type="checkbox"]:checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2343301a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 75% no-repeat, var(--sk-krem);
+}
+:root[data-theme="skeu"] [role="switch"][aria-checked="true"] { background: #a8895a; }
+
+/* Pelat dan isian: abu-abu diganti krem. */
+:root[data-theme="skeu"] :is(header[class*="backdrop-blur"], .bottom-nav) { background-color: #efe4cb; border-color: #b8a27a; }
+:root[data-theme="skeu"] .data-table thead tr { border-color: #b8a27a; }
+:root[data-theme="skeu"] .perubahan { color: #fbf1dc; background-color: #8a7654; }
+:root[data-theme="skeu"] .perubahan[data-arah="naik"] { background-color: #5f5a2c; }
+:root[data-theme="skeu"] .perubahan[data-arah="turun"] { background-color: #8c3b22; }
+
+/* Menu samping: kain krem berjahit, tulisan cokelat. */
+:root[data-theme="skeu"] aside { border-color: #a8895a; }
+:root[data-theme="skeu"] .sb, :root[data-theme="skeu"] .sb [class*="text-white"], :root[data-theme="skeu"] .sb .sb-logo { color: #43301a; }
+:root[data-theme="skeu"] .sb::after { border-color: rgb(107 74 43 / 0.5); }
+:root[data-theme="skeu"] .sb [class*="border-white"] { border-color: rgb(107 74 43 / 0.3); }
+:root[data-theme="skeu"] .sb a:not(.sidebar-aktif) { text-shadow: 0 1px 0 rgb(255 255 255 / 0.6); }
+:root[data-theme="skeu"] .sb div[class~="bg-white/10"] { background: rgb(255 255 255 / 0.35); border-color: rgb(107 74 43 / 0.45); }
+:root[data-theme="skeu"] .sb kbd { background: #e8dbbd; border-color: #a8895a; color: #43301a; }
+:root[data-theme="skeu"] .sb :is(a, button):not(.sidebar-aktif):not([class~="bg-white/10"]):hover { background: rgb(107 74 43 / 0.1); box-shadow: inset 0 0 0 1px rgb(107 74 43 / 0.2); }
+:root[data-theme="skeu"] .sb [class~="bg-red-500"] { background: #8c3b22; color: #fbf1dc; text-shadow: none; }
+
+/* Grafik: batang krem tua bergaris cokelat. */
+:root[data-theme="skeu"] [data-slot="chart"] .recharts-bar-rectangle path { fill: #b99a68; stroke: #6b4a2b; }
+
+/* Menu samping: kain krem lembut dengan jahitan ganda, tanpa garis miring. */
+:root[data-theme="skeu"] { --sidebar-a: #f8f3e7; --sidebar-b: #ece3cf; }
+:root[data-theme="skeu"] .sb::before {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.5), transparent 55%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.08) 0 1px, rgb(90 65 30 / 0.025) 1px 2px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, rgb(90 65 30 / 0.02) 1px 2px);
+}
+:root[data-theme="skeu"] .sb::after { inset: 7px; border: 1.5px dashed rgb(140 108 62 / 0.45); border-radius: 12px; }
+/* Menu aktif: tambalan kain berjahit yang timbul. */
+:root[data-theme="skeu"] .sidebar-aktif {
+  background: linear-gradient(180deg, #e9d7b2 0%, #dcc394 100%);
+  outline: 1px dashed rgb(107 74 43 / 0.6);
+  outline-offset: -4px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 2px 5px -1px rgb(60 40 20 / 0.4);
+}
+:root[data-theme="skeu"] .sidebar-avatar { background: var(--sk-krem); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(60 40 20 / 0.35); }
+:root[data-theme="skeu"] .bottom-nav a[aria-current="page"] { background: var(--sk-krem); outline: 1px dashed rgb(107 74 43 / 0.6); outline-offset: -4px; }
+
+/* Jahitan benang di semua tombol berbadan, termasuk chip saringan. Termasuk tombol polos dan tab aktif. */
+:root[data-theme="skeu"] :is(.btn-outline, .btn-ghost, button.border.rounded-full, .sb button),
+:root[data-theme="skeu"] [role="tab"][data-state="active"]:not(.brand-tab) { outline: 1px dashed rgb(107 74 43 / 0.55); outline-offset: -4px; }
+:root[data-theme="skeu"] :is(.btn-danger, button[class*="bg-bahaya"]) { outline: 1px dashed rgb(251 241 220 / 0.75); outline-offset: -4px; }
+:root[data-theme="skeu"] :is(.btn-primary, .btn-outline, .btn-danger, .btn-ghost, button):focus-visible { outline: 2px solid var(--color-pena); outline-offset: 2px; }

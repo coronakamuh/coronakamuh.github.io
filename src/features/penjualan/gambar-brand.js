@@ -8,7 +8,7 @@ function themeColors() {
   const token = (name, fallback) => css.getPropertyValue(`--color-${name}`).trim() || fallback
   return {
     paper: token('lembar', '#ffffff'),
-    head: token('tombol', '#1e3a8a'),
+    head: document.documentElement.dataset.theme === 'skeu' ? token('pena', '#6b4a2b') : token('tombol', '#1e3a8a'),
     accent: token('pena', '#1e3a8a'),
     ink: token('tinta', '#1b2a33'),
     muted: token('tinta-redup', '#51636d'),
