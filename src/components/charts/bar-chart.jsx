@@ -39,6 +39,18 @@ export function BarChart({ data, emptyTitle, emptyDescription, formatValue = Str
               <stop offset="55%" style={{ stopColor: 'var(--color-pena)' }} />
               <stop offset="100%" style={{ stopColor: 'color-mix(in srgb, var(--color-pena) 58%, black)' }} />
             </linearGradient>
+            {/* Alur cekung di belakang batang (tema Skeu): gelap di tepi atas, terang di bawah. */}
+            <linearGradient id="sk-alur-batang" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#a8916a" />
+              <stop offset="8%" stopColor="#c9b996" />
+              <stop offset="100%" stopColor="#e3d8bd" />
+            </linearGradient>
+            <linearGradient id="sk-silinder-tua" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#5a3d22" />
+              <stop offset="35%" stopColor="#b08a5c" />
+              <stop offset="65%" stopColor="#7d5a36" />
+              <stop offset="100%" stopColor="#4a311b" />
+            </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--color-garis-halus)" />
           <XAxis dataKey="label" ticks={ticks} interval={0} tickLine={false} axisLine={false} tickMargin={8} />

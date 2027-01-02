@@ -37,12 +37,12 @@ function Isi({ version }) {
             </p>
             {data.yesterday ? <p className="mt-0.5 text-xs text-tinta-redup">dibanding kemarin</p> : null}
 
-            <div className="mt-3 flex h-14 items-end gap-1.5" role="img" aria-label="Penjualan 7 hari terakhir">
+            <div className="batang-alur mt-3 flex h-14 items-end gap-1.5" role="img" aria-label="Penjualan 7 hari terakhir">
               {data.days.map((day, index) => (
                 <div
                   key={day.date}
                   title={`${day.label}: ${formatRupiah(day.value)}`}
-                  className={`min-w-0 flex-1 rounded-t-[4px] ${index === data.days.length - 1 ? 'bg-pena' : 'bg-pena/30'}`}
+                  className={`batang min-w-0 flex-1 rounded-t-[4px] ${index === data.days.length - 1 ? 'bg-pena' : 'bg-pena/30'}`}
                   style={{ height: day.value > 0 ? `max(${(day.value / max) * 100}%, 3px)` : '0' }}
                 />
               ))}

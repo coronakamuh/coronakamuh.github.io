@@ -84,3 +84,58 @@
 :root[data-theme="skeu"] [role="tab"][data-state="active"]:not(.brand-tab) { outline: 1px dashed rgb(107 74 43 / 0.55); outline-offset: -4px; }
 :root[data-theme="skeu"] :is(.btn-danger, button[class*="bg-bahaya"]) { outline: 1px dashed rgb(251 241 220 / 0.75); outline-offset: -4px; }
 :root[data-theme="skeu"] :is(.btn-primary, .btn-outline, .btn-danger, .btn-ghost, button):focus-visible { outline: 2px solid var(--color-pena); outline-offset: 2px; }
+
+/* --- Kedalaman: semua bagian "masuk ke dalam" memakai cekungan yang sama dengan alur tab. --- */
+:root[data-theme="skeu"] {
+  --sk-sink: inset 0 2px 3px rgb(40 25 10 / 0.4), 0 1px 0 rgb(255 255 255 / 0.7);
+  --sk-alur: linear-gradient(180deg, #c9b996, #ddd0b2);
+  --sk-well: linear-gradient(180deg, #d6c8a8, #e7dcc2);
+}
+:root[data-theme="skeu"] :is(.bg-kertas, .bg-garis-halus, .stat-value) { border-color: #a8895a; box-shadow: var(--sk-sink); }
+:root[data-theme="skeu"] [role="switch"] { background: var(--sk-alur); border-color: #a8895a; box-shadow: var(--sk-sink); }
+:root[data-theme="skeu"] [role="switch"][aria-checked="true"] { background: #a8895a; }
+
+/* Kolom isian: cekung yang sama, latarnya lebih terang agar tulisan mudah dibaca. */
+:root[data-theme="skeu"] .ctl { background-color: #fdf9ef; background-image: linear-gradient(180deg, #f6efdf, #fffcf5); border-color: #a8895a; }
+:root[data-theme="skeu"] select.ctl {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b4f41' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"), linear-gradient(180deg, #f6efdf, #fffcf5);
+}
+:root[data-theme="skeu"] input[type="checkbox"]:not(:checked) { background: #fdf9ef; border-color: #a8895a; }
+
+/* Batang ringkasan penjualan: alur cekung, batang timbul membulat di dalamnya. */
+:root[data-theme="skeu"] .batang-alur {
+  padding: 6px 6px 0;
+  border: 1px solid #a8895a;
+  border-radius: 0.6rem;
+  background: var(--sk-alur);
+  box-shadow: var(--sk-sink);
+}
+:root[data-theme="skeu"] .batang {
+  border-radius: 999px 999px 2px 2px;
+  background: linear-gradient(90deg, #b39566 0%, #f7ead0 35%, #d8bd8c 65%, #9a7b4e 100%);
+  box-shadow: 1px 0 3px rgb(60 40 20 / 0.45);
+  opacity: 1 !important;
+}
+/* Hari yang disorot (hari ini / tertinggi): cokelat tua. */
+:root[data-theme="skeu"][data-theme="skeu"] .batang-alur :is(.batang.bg-pena, .batang.bg-tombol) {
+  border: 0;
+  outline: 0;
+  background: linear-gradient(90deg, #5a3d22 0%, #b08a5c 35%, #7d5a36 65%, #4a311b 100%);
+}
+
+/* Sudut jahitan sejajar dengan sudut luar: lengkung dalam = lengkung luar - garis tepi - jarak. */
+:root[data-theme="skeu"] .dh-card { border-radius: var(--radius-kartu); }
+:root[data-theme="skeu"] .dh-card::after { border-radius: calc(var(--radius-kartu) - 5px); }
+:root[data-theme="skeu"] .dh-card.rounded-tl-none { border-top-left-radius: 0; }
+:root[data-theme="skeu"] .dh-card.rounded-tl-none::after { border-top-left-radius: 0; }
+:root[data-theme="skeu"] .login-panel::after { border-radius: calc(1.1rem - 6px); }
+
+/* Grafik Ringkasan Penjualan (Dashboard): batang silinder timbul di dalam alur cekung. */
+:root[data-theme="skeu"] #sk-silinder stop:nth-child(1) { stop-color: #b39566 !important; }
+:root[data-theme="skeu"] #sk-silinder stop:nth-child(2) { stop-color: #f7ead0 !important; }
+:root[data-theme="skeu"] #sk-silinder stop:nth-child(3) { stop-color: #d8bd8c !important; }
+:root[data-theme="skeu"] #sk-silinder stop:nth-child(4) { stop-color: #9a7b4e !important; }
+:root[data-theme="skeu"] [data-slot="chart"] .recharts-bar-rectangle path { fill: url(#sk-silinder); stroke: #7d6038; }
+:root[data-theme="skeu"] [data-slot="chart"] .recharts-bar-rectangle:not(:last-child) path { opacity: 1; }
+:root[data-theme="skeu"] [data-slot="chart"] .recharts-bar-rectangle:last-child path { fill: url(#sk-silinder-tua); stroke: #4a311b; }
+:root[data-theme="skeu"] [data-slot="chart"] .recharts-bar-background-rectangle { fill: url(#sk-alur-batang); stroke: #a8895a; }

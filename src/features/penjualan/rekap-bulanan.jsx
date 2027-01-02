@@ -142,12 +142,12 @@ export function RekapBulanan({ month, onMonthChange, monthOptions, startMonth, o
               description={maxDay > 0 ? `Hari tertinggi: ${dayMonthLabel(peakDate)} · ${formatRupiah(maxDay)}` : 'Belum ada penjualan.'}
             />
             <CardBody>
-              <div role="img" aria-label={`Grafik penjualan per hari, ${monthName} ${month.slice(0, 4)}`} className="flex h-24 items-end gap-[3px] border-b border-garis">
+              <div role="img" aria-label={`Grafik penjualan per hari, ${monthName} ${month.slice(0, 4)}`} className="batang-alur flex h-24 items-end gap-[3px] border-b border-garis">
                 {perDay.map((value, index) => (
                   <span
                     key={index}
                     title={`${index + 1} ${monthName.slice(0, 3)}: ${formatRupiah(value)}`}
-                    className={index === peak && value > 0 ? 'min-w-0 flex-1 rounded-t-sm bg-tombol' : 'min-w-0 flex-1 rounded-t-sm bg-pena/30'}
+                    className={index === peak && value > 0 ? 'batang min-w-0 flex-1 rounded-t-sm bg-tombol' : 'batang min-w-0 flex-1 rounded-t-sm bg-pena/30'}
                     style={{ height: value > 0 ? `${Math.max(4, (value / maxDay) * 100)}%` : '2px', opacity: value > 0 ? 1 : 0.5 }}
                   />
                 ))}
