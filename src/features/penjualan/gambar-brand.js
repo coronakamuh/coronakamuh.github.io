@@ -7,15 +7,32 @@ const MUTED = '#51636d'
 const LINE = '#d9e3e7'
 const BAND = '#eef5f8'
 
-function fit(ctx, text, maxWidth) {
-  if (ctx.measureText(text).width <= maxWidth) return text
-  let cut = text.length
-  while (cut > 1 && ctx.measureText(`${text.slice(0, cut)}…`).width > maxWidth) cut -= 1
-  return `${text.slice(0, cut)}…`
+// Pecah teks jadi beberapa baris agar muat di lebar kolom (kata yang terlalu panjang dipotong per huruf).
+function wrap(ctx, value, maxWidth) {
+  const lines = []
+  let line = ''
+  for (const word of String(value).split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word
+    if (ctx.measureText(next).width <= maxWidth) {
+      line = next
+      continue
+    }
+    if (line) lines.push(line)
+    line = ''
+    for (const char of word) {
+      if (line && ctx.measureText(line + char).width > maxWidth) {
+        lines.push(line)
+        line = ''
+      }
+      line += char
+    }
+  }
+  if (line) lines.push(line)
+  return lines.length ? lines : ['']
 }
 
 /**
- * Gambar PNG penjualan satu brand dalam satu bulan: judul, ringkasan, tabel per tanggal (terbaru di atas), total.
+ * Gambar PNG penjualan satu brand dalam satu bulan: judul, ringkasan, tabel dengan sel tanggal gabungan (terbaru di atas), total.
  * brand: { name, items, days: [{ date, total, items }], units, revenue } (bentuk dari per-brand.jsx).
  * Digambar dengan canvas supaya tidak butuh pustaka tambahan dan hasilnya sama di semua perangkat.
  */
@@ -25,29 +42,53 @@ export function renderBrandImage(brand, monthLabel) {
   const HEAD = 84
   const SUM = 56
   const COLH = 32
-  const DAYH = 34
   const ROWH = 32
+  const LINEH = 18
+  const SUBH = 20
   const FOOT = 64
-  const rows = brand.days.reduce((n, day) => n + day.items.length, 0)
-  const H = HEAD + SUM + COLH + brand.days.length * DAYH + rows * ROWH + FOOT + 28
-  const scale = Math.max(1, Math.min(2, 15000 / H))
+  const right = W - PAD
+  // Batas kolom: TANGGAL | BARANG | QTY | HARGA | TOTAL
+  const COLS = [PAD, 130, 396, 456, 576, right]
+  const xQty = COLS[3] - 10
+  const xHarga = COLS[4] - 10
+  const xTotal = right - 10
 
   const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+
+  // Ukur tinggi tiap baris dulu, karena nama barang panjang bisa lebih dari satu baris.
+  ctx.font = `400 14px ${FONT}`
+  const groups = brand.days.map((day) => {
+    const items = day.items.map((item, i) => {
+      const lines = wrap(ctx, item.item, COLS[2] - COLS[1] - 20)
+      const height = ROWH + (lines.length - 1) * LINEH
+      // Total tanggal menumpang di baris terakhir; satu barang tidak perlu karena angkanya sama.
+      const subtotal = day.items.length > 1 && i === day.items.length - 1
+      return { item, lines, height, rowHeight: height + (subtotal ? SUBH : 0), subtotal }
+    })
+    return { day, items, height: items.reduce((n, row) => n + row.rowHeight, 0) }
+  })
+
+  const H = HEAD + SUM + COLH + groups.reduce((n, group) => n + group.height, 0) + FOOT + 28
+  const scale = Math.max(1, Math.min(2, 15000 / H))
   canvas.width = Math.round(W * scale)
   canvas.height = Math.round(H * scale)
-  const ctx = canvas.getContext('2d')
   ctx.scale(scale, scale)
   ctx.textBaseline = 'middle'
 
-  const right = W - PAD
-  const xTotal = right
-  const xHarga = right - 130
-  const xQty = right - 270
   const text = (value, x, y, { align = 'left', size = 14, weight = 400, color = INK } = {}) => {
     ctx.font = `${weight} ${size}px ${FONT}`
     ctx.fillStyle = color
     ctx.textAlign = align
     ctx.fillText(value, x, y)
+  }
+  const line = (x1, y1, x2, y2) => {
+    ctx.strokeStyle = LINE
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(x1, y1)
+    ctx.lineTo(x2, y2)
+    ctx.stroke()
   }
 
   ctx.fillStyle = '#ffffff'
@@ -74,37 +115,38 @@ export function renderBrandImage(brand, monthLabel) {
   y += SUM
 
   // Kepala kolom
+  const tableTop = y
   ctx.fillStyle = BAND
-  ctx.fillRect(0, y, W, COLH)
-  text('BARANG', PAD, y + COLH / 2, { size: 11, weight: 700, color: MUTED })
-  text('QTY', xQty, y + COLH / 2, { size: 11, weight: 700, color: MUTED, align: 'right' })
-  text('HARGA', xHarga, y + COLH / 2, { size: 11, weight: 700, color: MUTED, align: 'right' })
-  text('TOTAL', xTotal, y + COLH / 2, { size: 11, weight: 700, color: MUTED, align: 'right' })
+  ctx.fillRect(PAD, y, right - PAD, COLH)
+  const head = { size: 11, weight: 700, color: MUTED }
+  text('TANGGAL', (COLS[0] + COLS[1]) / 2, y + COLH / 2, { ...head, align: 'center' })
+  text('BARANG', COLS[1] + 10, y + COLH / 2, head)
+  text('QTY', xQty, y + COLH / 2, { ...head, align: 'right' })
+  text('HARGA', xHarga, y + COLH / 2, { ...head, align: 'right' })
+  text('TOTAL', xTotal, y + COLH / 2, { ...head, align: 'right' })
   y += COLH
+  line(PAD, y + 0.5, right, y + 0.5)
 
-  for (const day of brand.days) {
-    ctx.fillStyle = BAND
-    ctx.fillRect(0, y, W, DAYH)
-    ctx.fillStyle = NAVY
-    ctx.fillRect(0, y, 4, DAYH)
-    text(`${day.date.slice(8, 10)}/${day.date.slice(5, 7)}/${day.date.slice(0, 4)}`, PAD, y + DAYH / 2, { size: 14, weight: 700 })
-    text(formatRupiah(day.total), xTotal, y + DAYH / 2, { size: 14, weight: 700, align: 'right' })
-    y += DAYH
-    for (const item of day.items) {
-      ctx.strokeStyle = LINE
-      ctx.lineWidth = 1
-      ctx.beginPath()
-      ctx.moveTo(PAD, y + 0.5)
-      ctx.lineTo(right, y + 0.5)
-      ctx.stroke()
-      ctx.font = `400 14px ${FONT}`
-      text(fit(ctx, item.item, xQty - 40 - PAD), PAD, y + ROWH / 2)
-      text(formatAngka(item.qty), xQty, y + ROWH / 2, { align: 'right' })
-      text(formatRupiah(item.price), xHarga, y + ROWH / 2, { align: 'right' })
-      text(formatRupiah(item.total), xTotal, y + ROWH / 2, { align: 'right', weight: 600 })
-      y += ROWH
-    }
+  for (const { day, items, height } of groups) {
+    // Sel tanggal gabungan: satu kali, di tengah seluruh baris tanggal itu.
+    const date = `${day.date.slice(8, 10)}/${day.date.slice(5, 7)}/${day.date.slice(0, 4)}`
+    text(date, (COLS[0] + COLS[1]) / 2, y + height / 2, { size: 14, weight: 700, align: 'center' })
+    items.forEach(({ item, lines, height: itemHeight, rowHeight, subtotal }, i) => {
+      const mid = y + itemHeight / 2
+      lines.forEach((part, n) => text(part, COLS[1] + 10, mid + (n - (lines.length - 1) / 2) * LINEH))
+      text(formatAngka(item.qty), xQty, mid, { align: 'right' })
+      text(formatRupiah(item.price), xHarga, mid, { align: 'right' })
+      text(formatRupiah(item.total), xTotal, mid, { align: 'right', weight: 600 })
+      if (subtotal) text(formatRupiah(day.total), xTotal, y + itemHeight + SUBH / 2 - 3, { align: 'right', weight: 700, color: NAVY })
+      y += rowHeight
+      // Garis antarbarang tidak melewati kolom tanggal.
+      line(i === items.length - 1 ? PAD : COLS[1], y + 0.5, right, y + 0.5)
+    })
   }
+
+  // Garis tegak
+  for (const x of COLS) line(x + 0.5, tableTop, x + 0.5, y + 0.5)
+  line(PAD, tableTop + 0.5, right, tableTop + 0.5)
 
   // Total
   ctx.fillStyle = NAVY
