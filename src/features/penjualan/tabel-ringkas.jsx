@@ -8,19 +8,12 @@ export function TabelRingkas({ rows, onEdit }) {
   const jumlah = rows.reduce((n, row) => n + row.total, 0)
   return (
     <div className="overflow-x-auto px-2 pb-3">
-      <table className="w-full min-w-[20rem] table-fixed border-collapse text-[11px] sm:text-sm">
+      <table className="w-full table-auto border-collapse text-[11px] sm:text-sm">
         <caption className="sr-only">Transaksi terbaru (ringkas). Ketuk nama barang untuk mengubah.</caption>
-        <colgroup>
-          <col className="w-[2.6rem] sm:w-16" />
-          <col />
-          <col className="w-[2.8rem] sm:w-16" />
-          <col className="w-[4.6rem] sm:w-28" />
-          <col className="w-[4.9rem] sm:w-28" />
-        </colgroup>
         <thead className="bg-kertas text-tinta-redup">
           <tr>
             {['Tgl', 'Barang', 'Qty', 'Harga', 'Total'].map((label, i) => (
-              <th key={label} scope="col" className={`border border-garis px-1 py-1.5 font-semibold ${i > 1 ? 'text-right' : 'text-left'}`}>{label}</th>
+              <th key={label} scope="col" className={`border border-garis px-1 py-1.5 font-semibold whitespace-nowrap ${i > 1 ? 'text-right' : 'text-left'} ${i === 1 ? 'w-full' : ''}`}>{label}</th>
             ))}
           </tr>
         </thead>
@@ -28,7 +21,7 @@ export function TabelRingkas({ rows, onEdit }) {
           {[...rows].reverse().map((row) => (
             <tr key={row.id}>
               <td className="border border-garis px-1 py-1.5 whitespace-nowrap tabular-nums">{row.date.slice(8, 10)}/{row.date.slice(5, 7)}</td>
-              <td className="border border-garis px-1 py-1.5">
+              <td className="w-full max-w-0 border border-garis px-1 py-1.5">
                 <button type="button" className="block w-full truncate text-left" title={row.item} onClick={() => onEdit(row)}>{row.item}</button>
               </td>
               <td className={angka}>{formatAngka(row.qty)}pcs</td>
