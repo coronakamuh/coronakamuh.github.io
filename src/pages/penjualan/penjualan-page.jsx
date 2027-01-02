@@ -94,8 +94,9 @@ export function PenjualanPage() {
   const to = addDaysISO(next, -1)
   const filter = { from, to, brand }
   const sales = useAsync(
-    () => getSalesDaysPage({ page, days: DAYS_PER_PAGE, ...filter, q: search }),
-    [page, filter.from, filter.to, filter.brand, search],
+    // Mode 2 menampilkan seluruh bulan sekaligus (paling banyak 31 hari), tanpa halaman.
+    () => getSalesDaysPage({ page: mode === 2 ? 1 : page, days: mode === 2 ? 31 : DAYS_PER_PAGE, ...filter, q: search }),
+    [mode, page, filter.from, filter.to, filter.brand, search],
   )
   useEffect(() => setPage(1), [selectedMonth, brand, search])
   const todaySummary = useAsync(() => getSalesSummary({ from: todayISO(), to: todayISO() }), [])
@@ -406,7 +407,7 @@ export function PenjualanPage() {
           }}
         />
         )}
-        <Pager page={page} pageSize={DAYS_PER_PAGE} total={sales.data?.total ?? 0} onPageChange={setPage} />
+        {mode === 1 ? <Pager page={page} pageSize={DAYS_PER_PAGE} total={sales.data?.total ?? 0} onPageChange={setPage} /> : null}
       </Card>
         </>
       )}
