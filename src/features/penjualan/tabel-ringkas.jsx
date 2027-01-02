@@ -3,6 +3,9 @@ import { formatAngka, formatRupiah } from '@/lib/format'
 /** Mode 2: satu transaksi satu baris, tanggal 1 paling atas. Nama barang yang tidak muat dipotong dengan "…". */
 export function TabelRingkas({ rows, onEdit }) {
   const angka = 'border border-garis px-1 py-1.5 text-right whitespace-nowrap tabular-nums'
+  // Bila semua baris yang tampil satu brand (filter brand dipakai), jumlahkan totalnya di bawah tabel.
+  const brand = rows.every((row) => row.brand === rows[0].brand) ? rows[0].brand : ''
+  const jumlah = rows.reduce((n, row) => n + row.total, 0)
   return (
     <div className="overflow-x-auto px-2 pb-3">
       <table className="w-full min-w-[20rem] table-fixed border-collapse text-[11px] sm:text-sm">
@@ -34,6 +37,14 @@ export function TabelRingkas({ rows, onEdit }) {
             </tr>
           ))}
         </tbody>
+        {brand ? (
+          <tfoot className="bg-kertas font-bold">
+            <tr>
+              <th scope="row" colSpan={4} className="border border-garis px-1 py-2 text-left uppercase">Total {brand}</th>
+              <td className={angka}>{formatRupiah(jumlah)}</td>
+            </tr>
+          </tfoot>
+        ) : null}
       </table>
     </div>
   )
