@@ -17,6 +17,7 @@ import { PanelPenjualan } from '@/features/penjualan/panel-penjualan'
 import { PenjualanForm } from '@/features/penjualan/penjualan-form'
 import { PenjualanPerBrand } from '@/features/penjualan/per-brand'
 import { RekapBulanan } from '@/features/penjualan/rekap-bulanan'
+import { TabelRingkas } from '@/features/penjualan/tabel-ringkas'
 import { useAsync } from '@/hooks/use-async'
 import { cn } from '@/lib/cn'
 import { importSegar } from '@/lib/import-segar'
@@ -56,6 +57,23 @@ export function PenjualanPage() {
   const [editing, setEditing] = useState(null)
   const [panelVersion, setPanelVersion] = useState(0)
   const [tab, setTab] = useState('transaksi')
+  // Mode tabel transaksi: 1 = daftar biasa, 2 = tabel ringkas. Diingat di perangkat ini.
+  const [mode, setMode] = useState(() => {
+    try {
+      return localStorage.getItem('dh-mode-transaksi') === '2' ? 2 : 1
+    } catch {
+      return 1
+    }
+  })
+  function gantiMode() {
+    const next = mode === 1 ? 2 : 1
+    setMode(next)
+    try {
+      localStorage.setItem('dh-mode-transaksi', String(next))
+    } catch {
+      // penyimpanan diblokir: mode tetap berganti, hanya tidak diingat
+    }
+  }
   const currentMonth = todayISO().slice(0, 7)
   const [selectedMonth, setSelectedMonth] = useState(() => todayISO().slice(0, 7))
   const [brand, setBrand] = useState('')
@@ -255,7 +273,10 @@ export function PenjualanPage() {
             </span>
           }
           action={
-            <span className="inline-flex gap-2">
+            <span className="inline-flex flex-wrap justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={gantiMode} aria-label={`Ubah mode tabel, sekarang mode ${mode}`} title="Ubah mode tabel">
+                Mode {mode}
+              </Button>
               <Button variant="outline" size="sm" onClick={() => handleExport('xlsx')} disabled={Boolean(exporting) || sales.data?.total === 0}>
                 <Download />
                 {exporting === 'xlsx' ? 'Menyiapkan…' : 'Excel'}
@@ -313,6 +334,9 @@ export function PenjualanPage() {
             <ErrorNotice error={sales.error} onRetry={refresh} />
           </div>
         ) : null}
+        {mode === 2 && saleRows.length > 0 ? (
+          <TabelRingkas rows={saleRows} onEdit={(row) => items.length > 0 && setEditing(row)} />
+        ) : (
         <DataTable
           caption="Transaksi terbaru"
           columns={columns}
@@ -381,6 +405,7 @@ export function PenjualanPage() {
               ) : null,
           }}
         />
+        )}
         <Pager page={page} pageSize={DAYS_PER_PAGE} total={sales.data?.total ?? 0} onPageChange={setPage} />
       </Card>
         </>

@@ -1,7 +1,7 @@
 // Informasi umum aplikasi. Ubah di sini, bukan di dalam komponen.
 export const site = {
   name: 'Dhouse Digital',
-  version: 'v1.7', // naikkan di tiap update
+  version: 'v1.8', // naikkan di tiap update
   repoUrl: 'https://github.com/coronakamuh/coronakamuh.github.io',
   stage: {
     number: 1,
